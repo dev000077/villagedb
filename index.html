@@ -104,6 +104,38 @@ dd{margin:0;word-break:break-word}
 .btn{background:var(--brand);color:#fff;text-decoration:none;padding:9px 14px;border-radius:10px;font-weight:600;font-size:14px}
 .btn.alt{background:var(--brand-soft);color:var(--brand)}
 footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 30px;border-top:1px solid var(--line)}
+
+/* ---- professional village cards ---- */
+.grid{grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
+.vcard{display:flex;flex-direction:column;text-align:left;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:0;cursor:pointer;overflow:hidden;box-shadow:var(--shadow);position:relative;transition:transform .18s,box-shadow .18s,border-color .18s}
+.vcard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--brand),var(--accent))}
+.vcard:hover{transform:translateY(-3px);border-color:var(--brand);box-shadow:0 10px 28px rgba(60,20,25,.16)}
+.vtop{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:14px 16px 0 20px}
+.vtaluk{font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--brand);background:var(--brand-soft);padding:3px 10px;border-radius:999px}
+.vsl{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.vsmart{font-size:11px;font-weight:700;color:#3b2a00;background:var(--accent);padding:2px 8px;border-radius:999px}
+.vname{margin:8px 16px 12px 20px;font-family:Georgia,"Times New Roman",serif;font-size:21px;line-height:1.2;letter-spacing:-.005em}
+.vrows{border-top:1px solid var(--line);padding:6px 16px 12px 20px;display:grid;gap:2px}
+.vr{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;padding:6px 0;min-width:0}
+.vi{width:30px;height:30px;border-radius:8px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center}
+.vi svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.vt{min-width:0}
+.vt small{display:block;font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);line-height:1.2}
+.vt span{display:block;font-size:14px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vt span.mail{font-weight:500;font-size:13px}
+.vfoot{display:flex;justify-content:space-between;align-items:center;padding:9px 16px 11px 20px;background:var(--brand-soft);color:var(--brand);font-size:12.5px;font-weight:600}
+.vfoot svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.vcard:hover .vfoot svg{transform:translateX(3px)}
+/* village office photo in popup */
+.photo{position:relative;aspect-ratio:16/9;max-height:260px;width:100%;background:linear-gradient(135deg,var(--brand-soft),var(--surface));display:grid;place-items:center;overflow:hidden;border-bottom:1px solid var(--line)}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.photo .ph{text-align:center;color:var(--muted);font-size:13px;padding:10px}
+.photo .ph svg{width:44px;height:44px;fill:none;stroke:var(--brand);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;opacity:.7;display:block;margin:0 auto 6px}
+.photo .cap{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.55));color:#fff;font-size:12px;padding:18px 16px 8px}
+.vhead{padding:16px 22px 14px;border-bottom:1px solid var(--line);position:relative}
+.vhead .vtaluk{display:inline-block;margin-bottom:6px}
+.vhead h2{margin:0;font-size:24px;font-family:Georgia,serif;line-height:1.2}
+.vhead .close{top:12px;right:12px;z-index:2;background:rgba(0,0,0,.45);color:#fff}
 @media (max-width:520px){dl{grid-template-columns:1fr}dt{margin-top:6px}.bar{grid-template-columns:90px 1fr 50px}}
 </style>
 </head>
@@ -194,9 +226,12 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
     return out;
   }
   function slug(s){return String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
+  function getText(u){return fetch(u).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text()})}
   function fetchCSV(url,cacheKey){
-    var u=url+(url.indexOf("?")>-1?"&":"?")+"_="+Date.now();
-    return fetch(u,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(t){
+    /* plain GET only (no custom headers) so the browser does not send a CORS preflight that Google rejects */
+    var bust=url+(url.indexOf("?")>-1?"&":"?")+"_="+Date.now();
+    return getText(bust).catch(function(){return getText(url)}).then(function(t){
+      if(/^\s*<(!doctype|html)/i.test(t))throw new Error("Got a web page instead of CSV - sheet not published as CSV");
       try{localStorage.setItem(cacheKey,t)}catch(e){} return t;
     }).catch(function(err){
       var c=null;try{c=localStorage.getItem(cacheKey)}catch(e){}
@@ -221,6 +256,20 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
     });
   }
 
+
+  var IC={
+    user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
+    phone:'<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',
+    mail:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+    arrow:'<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    bld:'<svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6M9 11h.01M15 11h.01"/></svg>'
+  };
+  /* Google Drive share links -> directly viewable image */
+  function imgUrl(u){
+    if(!u)return "";
+    var m=u.match(/drive\.google\.com\/file\/d\/([^\/?#]+)/)||u.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([^&#]+)/);
+    return m?"https://drive.google.com/thumbnail?id="+m[1]+"&sz=w1200":u;
+  }
   function isYes(x){return /^(yes|y|true|smart)/i.test(x||"")}
   function val(x){return x?esc(x):na}
   function tel(x){return x?'<a href="tel:'+esc(x.replace(/[^\d+]/g,""))+'">'+esc(x)+'</a>':na}
@@ -263,11 +312,12 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
 
   /* ---------- cards ---------- */
   function villageCard(v){
-    return'<button class="card" data-id="'+esc(v.id)+'">'+avatar(v.name,v.image)+
-      '<span class="cb"><h3>'+esc(v.name)+'</h3><div class="sub">'+esc(v.taluk)+' Taluk</div>'+
-      '<div class="line">👤 '+(v.officer?esc(v.officer):"Officer not updated")+'</div>'+
-      '<div class="line">📞 '+(v.mobile?esc(v.mobile):"—")+' &nbsp;·&nbsp; 📮 '+(v.pincode?esc(v.pincode):"—")+'</div>'+
-      '<div class="tags">'+(isYes(v.smart)?'<span class="tag g">Smart Village</span>':'')+(isYes(v.kfon)?'<span class="tag ok">KFON</span>':'')+(isYes(v.eoffice)?'<span class="tag">eOffice</span>':'')+'</div></span></button>';
+    function r(ic,lab,txt,cls,title){return'<div class="vr"><span class="vi">'+IC[ic]+'</span><span class="vt"><small>'+lab+'</small><span'+(cls?' class="'+cls+'"':'')+(title?' title="'+esc(title)+'"':'')+'>'+(txt?esc(txt):'<i class="na">Not updated</i>')+'</span></span></div>'}
+    return'<button class="vcard" data-id="'+esc(v.id)+'" aria-label="'+esc(v.name)+' village details">'+
+      '<div class="vtop"><span class="vtaluk">'+esc(v.taluk||"—")+' Taluk</span>'+(isYes(v.smart)?'<span class="vsmart">★ Smart Village</span>':'<span class="vsl">#'+esc(v.sl)+'</span>')+'</div>'+
+      '<h3 class="vname">'+esc(v.name)+'</h3>'+
+      '<div class="vrows">'+r("user","Village Officer",v.officer)+r("phone","FTTH Number",v.ftth)+r("mail","Official Mail ID",v.email,"mail",v.email)+'</div>'+
+      '<div class="vfoot"><span>View full details</span>'+IC.arrow+'</div></button>';
   }
   function talukCard(t){
     return'<button class="card" data-tid="'+esc(t.id)+'">'+avatar(t.name,t.image)+
@@ -331,8 +381,12 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
   function head(name,sub,img){return'<div class="mhead">'+avatar(name,img)+'<div><h2>'+esc(name)+'</h2><div class="sub">'+sub+'</div></div><button class="close" aria-label="Close">✕</button></div>'}
   function showVillage(id){
     var v=V.filter(function(x){return x.id===id})[0];if(!v)return;
-    openModal(head(v.name+" Village",esc(v.taluk)+" Taluk"+(isYes(v.smart)?" · ⭐ Smart Village":""),v.image)+
-      '<div class="sec"><h4>Village Officer</h4><dl>'+row("Name",val(v.officer))+row("Mobile",tel(v.mobile))+row("Official e-mail",mail(v.email))+row("Office phone (FTTH)",tel(v.ftth))+'</dl></div>'+
+    var im=imgUrl(v.image);
+    var photo='<div class="photo">'+(im?'<img alt="Village office, '+esc(v.name)+'" src="'+esc(im)+'" onerror="this.remove()">':'')+
+      '<div class="ph">'+IC.bld+'Village office photo not added yet</div>'+(im?'<div class="cap">'+esc(v.name)+' Village Office</div>':'')+'</div>';
+    openModal(photo+
+      '<div class="vhead"><span class="vtaluk">'+esc(v.taluk)+' Taluk</span><h2>'+esc(v.name)+' Village'+(isYes(v.smart)?' ⭐':'')+'</h2><button class="close" aria-label="Close">✕</button></div>'+
+      '<div class="sec"><h4>Village Officer</h4><dl>'+row("Name",val(v.officer))+row("Mobile",tel(v.mobile))+row("Official mail ID",mail(v.email))+row("FTTH number",tel(v.ftth))+'</dl></div>'+
       '<div class="sec"><h4>Location</h4><dl>'+row("Taluk",esc(v.taluk))+row("Address",val(v.address))+row("Pincode",val(v.pincode))+'</dl></div>'+
       '<div class="sec"><h4>Digital Status</h4><dl>'+row("Smart village",val(v.smart))+row("KFON status",val(v.kfon))+row("eOffice file movement",val(v.eoffice))+row("IT equipments (nos.)",val(v.it))+'</dl></div>'+
       '<div class="sec"><h4>Performance</h4><dl>'+row("Village ranking",val(v.ranking))+row("Staff strength",val(v.staff))+row("Achievements",val(v.achievements))+'</dl></div>'+
@@ -354,7 +408,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
     if(e.target===$("#ov")){closeModal();return}
     var bt=e.target.closest("[data-bt]");
     if(bt){state.taluk=bt.dataset.bt;$("#ftaluk").value=state.taluk;setView("villages");window.scrollTo({top:0,behavior:"smooth"});return}
-    var t=e.target.closest("[data-view],.card,.close,.vlist button");if(!t)return;
+    var t=e.target.closest("[data-view],.card,.vcard,.close,.vlist button");if(!t)return;
     if(t.dataset.view)setView(t.dataset.view);
     else if(t.classList.contains("close"))closeModal();
     else if(t.dataset.id)showVillage(t.dataset.id);
@@ -371,8 +425,9 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
   load().then(function(d){
     V=d.villages;T=d.taluks;updated=new Date().toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
     renderCounts();fillTalukSelect();render();fromHash();
-  }).catch(function(){
-    $("#status").textContent="Could not load the Google Sheet. Check that it is published to the web as CSV and the link in SHEET_CSV_URL is correct.";$("#counts").textContent="";
+  }).catch(function(err){
+    console.error("Sheet load failed:",err);
+    $("#status").textContent="Could not load the Google Sheet ("+(err&&err.message?err.message:"network/CORS error")+"). Open the site from GitHub Pages or a local server (not by double-clicking), and check the published CSV link.";$("#counts").textContent="";
   });
 })();
 </script>
