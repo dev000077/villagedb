@@ -6,11 +6,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f6f4ef; --surface:#fff; --text:#1d1b18; --muted:#6b665d; --line:#e4dfd3;
   --brand:#7a1f2b; --brand-soft:#f3e6e8; --accent:#b8892b; --ok:#2f7d4f;
   --shadow:0 1px 2px rgba(40,30,20,.06),0 8px 22px rgba(40,30,20,.06);
+  --serif:"Playfair Display",Georgia,"Times New Roman",serif;
+  --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
@@ -19,7 +24,7 @@
 }
 *{box-sizing:border-box}
 html,body{margin:0}
-body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;background:var(--bg);color:var(--text);
+body{font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;background:var(--bg);color:var(--text);
   padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 a{color:var(--brand)}
 .wrap{max-width:1100px;margin:0 auto;padding:0 18px}
@@ -28,9 +33,9 @@ a{color:var(--brand)}
 .mast{text-align:center;padding:30px 18px 18px}
 .logo{width:76px;height:76px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;background:var(--brand);color:#fff;font-size:34px;font-weight:700;overflow:hidden;border:3px solid var(--surface);box-shadow:var(--shadow)}
 .logo img{width:100%;height:100%;object-fit:cover}
-.mast h1{margin:0;font-size:clamp(24px,5vw,34px);letter-spacing:-.01em;font-family:Georgia,"Times New Roman",serif}
-.mast .tag{margin:2px 0 0;color:var(--muted);font-size:16px}
-.mast .counts{margin:12px 0 0;color:var(--brand);font-weight:600;font-size:14px;letter-spacing:.02em}
+.mast h1{margin:0;font-size:clamp(28px,6vw,44px);line-height:1.1;font-weight:700;letter-spacing:-.01em;font-family:var(--serif);color:var(--brand)}
+.mast .tag{margin:6px 0 0;color:var(--muted);font-size:13px;font-weight:600;letter-spacing:.2em;text-transform:uppercase}
+.mast .counts{margin:14px 0 0;color:var(--accent);font-family:var(--serif);font-style:italic;font-weight:500;font-size:17px}
 .mast .counts i{font-style:normal;opacity:.55;margin:0 6px}
 
 /* ---- tabs ---- */
@@ -53,7 +58,7 @@ a{color:var(--brand)}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;padding-bottom:30px}
 .card{display:flex;gap:14px;align-items:flex-start;text-align:left;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;box-shadow:var(--shadow);transition:border-color .15s,transform .15s}
 .card:hover{border-color:var(--brand);transform:translateY(-2px)}
-.avatar{flex:none;width:54px;height:54px;border-radius:50%;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-weight:700;font-size:22px;font-family:Georgia,serif;overflow:hidden}
+.avatar{flex:none;width:54px;height:54px;border-radius:50%;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-weight:700;font-size:22px;font-family:var(--serif);overflow:hidden}
 .avatar img{width:100%;height:100%;object-fit:cover}
 .cb{min-width:0;flex:1}
 .cb h3{margin:0;font-size:16.5px;line-height:1.25}
@@ -68,10 +73,15 @@ a{color:var(--brand)}
 /* ---- dashboard ---- */
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0 14px}
 .kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;border-top:3px solid var(--brand)}
-.kpi b{display:block;font-size:28px;line-height:1.1;font-family:Georgia,serif}
+.kpi b{display:block;font-size:28px;line-height:1.1;font-family:var(--serif)}
 .kpi span{color:var(--muted);font-size:13px}
 .kpi small{display:block;color:var(--muted);font-size:12px}
-.dcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;padding-bottom:30px}
+.dcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;padding-bottom:22px;align-items:start}
+.dashwrap{padding-top:6px}
+.dcard summary{cursor:pointer;font-weight:600;font-size:15px;list-style:none;display:flex;justify-content:space-between}
+.dcard summary::after{content:"▾";color:var(--muted)}
+.dcard[open] summary{margin-bottom:12px}
+.dcard[open] summary::after{content:"▴"}
 .dcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
 .dcard h3{margin:0 0 12px;font-size:15px}
 .bar{display:grid;grid-template-columns:120px 1fr 56px;gap:10px;align-items:center;width:100%;border:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:4px 0}
@@ -89,7 +99,7 @@ button.bar:hover{background:var(--brand-soft)}
 .modal{background:var(--surface);border-radius:18px;max-width:620px;width:100%;max-height:calc(100% - 8px);overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.4)}
 .mhead{position:relative;padding:22px;display:flex;gap:16px;align-items:center;border-bottom:1px solid var(--line)}
 .mhead .avatar{width:68px;height:68px;font-size:28px}
-.mhead h2{margin:0;font-size:22px;font-family:Georgia,serif;line-height:1.2}
+.mhead h2{margin:0;font-size:22px;font-family:var(--serif);line-height:1.2}
 .mhead .sub{color:var(--muted);font-size:14px}
 .close{position:absolute;top:10px;right:10px;border:0;background:var(--brand-soft);color:var(--brand);width:34px;height:34px;border-radius:50%;font-size:16px;cursor:pointer}
 .sec{padding:14px 22px;border-bottom:1px solid var(--line)}
@@ -114,7 +124,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
 .vtaluk{font-size:11.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--brand);background:var(--brand-soft);padding:3px 10px;border-radius:999px}
 .vsl{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
 .vsmart{font-size:11px;font-weight:700;color:#3b2a00;background:var(--accent);padding:2px 8px;border-radius:999px}
-.vname{margin:8px 16px 12px 20px;font-family:Georgia,"Times New Roman",serif;font-size:21px;line-height:1.2;letter-spacing:-.005em}
+.vname{margin:8px 16px 12px 20px;font-family:var(--serif);font-weight:600;font-size:22px;line-height:1.2;letter-spacing:-.005em}
 .vrows{border-top:1px solid var(--line);padding:6px 16px 12px 20px;display:grid;gap:2px}
 .vr{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;padding:6px 0;min-width:0}
 .vi{width:30px;height:30px;border-radius:8px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center}
@@ -134,7 +144,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
 .photo .cap{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.55));color:#fff;font-size:12px;padding:18px 16px 8px}
 .vhead{padding:16px 22px 14px;border-bottom:1px solid var(--line);position:relative}
 .vhead .vtaluk{display:inline-block;margin-bottom:6px}
-.vhead h2{margin:0;font-size:24px;font-family:Georgia,serif;line-height:1.2}
+.vhead h2{margin:0;font-size:24px;font-family:var(--serif);line-height:1.2}
 .vhead .close{top:12px;right:12px;z-index:2;background:rgba(0,0,0,.45);color:#fff}
 @media (max-width:520px){dl{grid-template-columns:1fr}dt{margin-top:6px}.bar{grid-template-columns:90px 1fr 50px}}
 </style>
@@ -147,10 +157,11 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
   <p class="counts" id="counts">Loading directory…</p>
 </div>
 
+<section class="wrap dashwrap" id="dash" aria-label="Dashboard"></section>
+
 <div class="tabs" role="tablist">
   <button class="tab" role="tab" aria-selected="true" data-view="villages">Villages</button>
   <button class="tab" role="tab" aria-selected="false" data-view="taluks">Taluk Offices</button>
-  <button class="tab" role="tab" aria-selected="false" data-view="dash">Dashboard</button>
 </div>
 
 <div class="filters" id="filters"><div class="wrap"><div class="frow">
@@ -170,7 +181,6 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
 <main class="wrap">
   <div class="status" id="status" role="status">Loading directory…</div>
   <div class="grid" id="grid"></div>
-  <div id="dash" hidden></div>
 </main>
 <footer id="foot">Live from the Ente Village Google Sheet</footer>
 
@@ -345,16 +355,12 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
     var F=[["officer","Officer name"],["mobile","Mobile number"],["email","Official e-mail"],["ftth","Office phone / FTTH"],["pincode","Pincode"],["address","Address"],["image","Village image"],["smart","Smart village"],["kfon","KFON status"],["ranking","Ranking"],["staff","Staff strength"],["eoffice","eOffice"],["it","IT equipments"],["achievements","Achievements"]];
     var fb=F.map(function(f){var n=filled(f[0]),p=pct(n);
       return'<div class="bar'+(p<50?" low":"")+'"><span class="lbl">'+f[1]+'</span><span class="trk"><span class="fill" style="width:'+p+'%"></span></span><span class="num">'+n+'/'+V.length+'</span></div>'}).join("");
-    $("#dash").innerHTML='<div class="kpis">'+k+'</div><div class="dcols"><div class="dcard"><h3>Villages by taluk <small style="font-weight:400;color:var(--muted)">(click to filter)</small></h3>'+tb+'</div><div class="dcard"><h3>Data completeness</h3>'+fb+'</div></div>';
+    $("#dash").innerHTML='<div class="kpis">'+k+'</div><div class="dcols"><div class="dcard"><h3>Villages by taluk <small style="font-weight:400;color:var(--muted)">(tap a taluk to filter)</small></h3>'+tb+'</div><div class="dcard"><h3>Data completeness</h3>'+fb+'</div></div>';
   }
 
   function render(){
-    var isDash=state.view==="dash";
-    $("#dash").hidden=!isDash;$("#grid").hidden=isDash;$("#status").hidden=isDash;
-    $("#filters").style.display=isDash?"none":"block";
     var vOnly=state.view==="villages";
     $("#ftaluk").style.display=$("#fstatus").style.display=$("#sort").style.display=vOnly?"":"none";
-    if(isDash){renderDash();return}
     if(vOnly){
       var l=filtered();
       $("#status").textContent=l.length+" village"+(l.length===1?"":"s")+" found";
@@ -407,7 +413,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
   document.addEventListener("click",function(e){
     if(e.target===$("#ov")){closeModal();return}
     var bt=e.target.closest("[data-bt]");
-    if(bt){state.taluk=bt.dataset.bt;$("#ftaluk").value=state.taluk;setView("villages");window.scrollTo({top:0,behavior:"smooth"});return}
+    if(bt){state.taluk=bt.dataset.bt;$("#ftaluk").value=state.taluk;setView("villages");$("#filters").scrollIntoView({behavior:"smooth"});return}
     var t=e.target.closest("[data-view],.card,.vcard,.close,.vlist button");if(!t)return;
     if(t.dataset.view)setView(t.dataset.view);
     else if(t.classList.contains("close"))closeModal();
@@ -424,7 +430,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
 
   load().then(function(d){
     V=d.villages;T=d.taluks;updated=new Date().toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
-    renderCounts();fillTalukSelect();render();fromHash();
+    renderCounts();renderDash();fillTalukSelect();render();fromHash();
   }).catch(function(err){
     console.error("Sheet load failed:",err);
     $("#status").textContent="Could not load the Google Sheet ("+(err&&err.message?err.message:"network/CORS error")+"). Open the site from GitHub Pages or a local server (not by double-clicking), and check the published CSV link.";$("#counts").textContent="";
