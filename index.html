@@ -9,13 +9,15 @@
 <script>try{var t=localStorage.getItem("ev_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600&family=Merriweather:wght@700;900&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f6f4ef; --surface:#fff; --text:#1d1b18; --muted:#6b665d; --line:#e4dfd3;
   --brand:#7a1f2b; --brand-soft:#f3e6e8; --accent:#b8892b; --ok:#2f7d4f; --on-brand:#fff;
   --shadow:0 1px 2px rgba(40,30,20,.06),0 8px 22px rgba(40,30,20,.06);
   --serif:"Playfair Display",Georgia,"Times New Roman",serif;
+  --card-head:"Merriweather",Georgia,"Times New Roman",serif;
+  --card-body:"Poppins","Inter",system-ui,sans-serif;
   --sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;
   color-scheme:light;
 }
@@ -146,6 +148,31 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
 .vhead .vtaluk{display:inline-block;margin-bottom:6px}
 .vhead h2{margin:0;font-size:24px;font-family:var(--serif);line-height:1.2}
 .vhead .close{top:12px;right:12px;z-index:2;background:rgba(0,0,0,.45);color:#fff}
+
+/* ---- card v3: office photo banner + card fonts ---- */
+.vcard,.card{font-family:var(--card-body)}
+.vcard::before{display:none}
+.vimg{position:relative;height:150px;background:linear-gradient(135deg,var(--brand-soft),var(--surface));display:grid;place-items:center;overflow:hidden;border-bottom:1px solid var(--line)}
+.vimg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.vcard:hover .vimg img{transform:scale(1.04)}
+.vimg .ph{text-align:center;color:var(--muted);font-size:11.5px}
+.vimg .ph svg{width:38px;height:38px;fill:none;stroke:var(--brand);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;opacity:.65;display:block;margin:0 auto 4px}
+.vimg .vtaluk{position:absolute;left:12px;top:12px;background:var(--surface);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.vimg .vsmart{position:absolute;right:12px;top:12px;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.vname{font-family:var(--card-head);font-weight:700;font-size:19px;letter-spacing:0;margin:14px 16px 10px}
+.vrows{padding:6px 16px 12px}
+.vfoot{padding:10px 16px}
+.vt small{font-family:var(--card-body);font-weight:500}
+.vt span{font-family:var(--card-body);font-weight:500;font-size:13.5px}
+.vt span.mail{font-size:12.5px}
+.card .cb h3{font-family:var(--card-head);font-weight:700}
+.cnt{display:inline-block;background:var(--brand-soft);color:var(--brand);border-radius:999px;padding:0 8px;font-size:11px;margin-left:6px;letter-spacing:0}
+.tl{list-style:none;margin:0;padding:0 0 0 18px;border-left:2px solid var(--line)}
+.tl li{position:relative;padding:0 0 14px 6px}
+.tl li:last-child{padding-bottom:0}
+.tl li::before{content:"";position:absolute;left:-25px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--brand);border:2px solid var(--surface)}
+.tl b{display:block;font-weight:600}
+.tl span,.tl em{display:block;font-size:13px;color:var(--muted);font-style:normal}
 @media (max-width:520px){dl{grid-template-columns:1fr}dt{margin-top:6px}.bar{grid-template-columns:90px 1fr 50px}}
 </style>
 </head>
@@ -183,7 +210,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
   <div class="status" id="status" role="status">Loading directory…</div>
   <div class="grid" id="grid"></div>
 </main>
-<footer id="foot">Live Data From the Ente DB Server</footer>
+<footer id="foot">Live from the Ente Village Google Sheet</footer>
 
 <div class="overlay" id="ov" aria-hidden="true"><div class="modal" role="dialog" aria-modal="true" id="modal"></div></div>
 
@@ -197,10 +224,13 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
 
   /* ====== SETTINGS: change these two lines only ====== */
   var SHEET_CSV_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vRIGB1-ZuQH_YYL-R9ms95_fFmBB7D-3AXhjUT4-GCowCRqqibeeHmY9NhSbjOcK4cDnG19KpGkNjWb/pub?gid=0&single=true&output=csv";
+  var ORIGIN_TEXT="District Collectorate, Civil Station, Alappuzha, Kerala";   /* start point for directions */
+  var VO_HISTORY_CSV_URL="";   /* optional: published CSV of the "VO History" tab (see README) */
   var TALUK_CSV_URL="";   /* optional: published CSV of a "Taluk" sheet tab (Taluk, Tahsildar, Phone, Email, Address, Pincode, Image, Notes) */
   /* ==================================================== */
 
-  var VCOLS=[["sl","sl"],["taluk","taluk"],["village name","name"],["village officer","officer"],["official mail","email"],["mobile","mobile"],["village_image","image"],["smart","smart"],["address","address"],["pincode","pincode"],["ftth","ftth"],["kfon","kfon"],["village ranking","ranking"],["staff","staff"],["achiev","achievements"],["eoffice","eoffice"],["it equip","it"]];
+  var VCOLS=[["sl","sl"],["taluk","taluk"],["village name","name"],["village officer","officer"],["official mail","email"],["mobile","mobile"],["village_image","image"],["smart","smart"],["address","address"],["pincode","pincode"],["ftth","ftth"],["kfon","kfon"],["village ranking","ranking"],["staff","staff"],["achiev","achievements"],["eoffice","eoffice"],["it equip","it"],["previous","prevtext"],["location","loc"],["distance","distance"]];
+  var HCOLS=[["village","village"],["taluk","taluk"],["officer","officer"],["mobile","mobile"],["joined","joined"],["relieved","relieved"],["remarks","remarks"]];
   var TCOLS=[["taluk","name"],["tahsildar","tahsildar"],["phone","phone"],["email","email"],["address","address"],["pincode","pincode"],["image","image"],["notes","notes"]];
 
   /* small CSV parser (handles quotes, commas and line breaks inside cells) */
@@ -224,15 +254,15 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
     if(/^\{.*\}$/.test(v))return "";                       /* junk like {'No)': ''} */
     if(/^\d+\.0+$/.test(v))v=v.replace(/\.0+$/,"");
     if((k==="name"||k==="officer"||k==="taluk")&&v&&v===v.toUpperCase())v=v.toLowerCase().replace(/\b\w/g,function(c){return c.toUpperCase()});
-    if(k==="name"||k==="taluk")v=v.split(" ").map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(" ");
+    if(k==="name"||k==="taluk"||k==="village")v=v.split(" ").map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(" ");
     return v;
   }
-  function toObjects(rows,table){
+  function toObjects(rows,table,req){req=req||"name";
     if(!rows.length)return[];
     var keys=rows[0].map(function(h){return keyFor(h,table)}),out=[];
     for(var i=1;i<rows.length;i++){
       var o={};keys.forEach(function(k,j){if(k)o[k]=cleanVal(rows[i][j],k)});
-      if(o.name)out.push(o);
+      if(o[req])out.push(o);
     }
     return out;
   }
@@ -249,13 +279,41 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
       if(c)return c; throw err;                              /* offline: use last good copy */
     });
   }
+  function dirUrl(v){
+    var dest=/^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$/.test(v.loc||"")?v.loc.replace(/\s+/g,""):
+      v.name+" Village Office, "+(v.taluk?v.taluk+" Taluk, ":"")+"Alappuzha, Kerala"+(v.pincode?" "+v.pincode:"");
+    return"https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(ORIGIN_TEXT)+"&destination="+encodeURIComponent(dest)+"&travelmode=driving";
+  }
+  function kmText(x){return x?esc(/^[\d.]+$/.test(x)?x+" km":x):na}
+  function attachPrev(vs,hist){
+    vs.forEach(function(v){
+      v.prev=[];
+      (v.prevtext||"").split(/;|\n/).forEach(function(x){x=x.trim();if(x)v.prev.push({officer:x})});
+    });
+    (hist||[]).slice().reverse().forEach(function(h){                    /* newest row first */
+      var hv=(h.village||"").toLowerCase(),ht=(h.taluk||"").toLowerCase();
+      for(var i=0;i<vs.length;i++){
+        if(vs[i].name.toLowerCase()===hv&&(!ht||vs[i].taluk.toLowerCase()===ht)){vs[i].prev.push(h);break}
+      }
+    });
+  }
+  function prevHtml(v){
+    var p=v.prev||[];
+    if(!p.length)return'<div class="sec"><h4>Previous Village Officers</h4><div class="na">No previous officer records yet.</div></div>';
+    return'<div class="sec"><h4>Previous Village Officers<span class="cnt">'+p.length+'</span></h4><ol class="tl">'+p.map(function(o){
+      var d=[];if(o.joined)d.push("From "+o.joined);if(o.relieved)d.push("Relieved "+o.relieved);
+      return'<li><b>'+esc(o.officer)+'</b>'+(d.length?'<span>'+esc(d.join(" · "))+'</span>':'')+(o.mobile?'<span>Mobile: '+esc(o.mobile)+'</span>':'')+(o.remarks?'<em>'+esc(o.remarks)+'</em>':'')+'</li>';
+    }).join("")+'</ol></div>';
+  }
   function load(){
     return fetchCSV(SHEET_CSV_URL,"ev_villages").then(function(t){
       var vs=toObjects(parseCSV(t),VCOLS);
       vs.forEach(function(v,i){v.id=slug(v.name+"-"+(v.taluk||""));v.sl=/^\d+$/.test(v.sl)?parseInt(v.sl,10):i+1});
       var extra={};
       var p=TALUK_CSV_URL?fetchCSV(TALUK_CSV_URL,"ev_taluks").then(function(x){toObjects(parseCSV(x),TCOLS).forEach(function(o){extra[o.name.toLowerCase()]=o})}).catch(function(){}):Promise.resolve();
-      return p.then(function(){
+      var hp=VO_HISTORY_CSV_URL?fetchCSV(VO_HISTORY_CSV_URL,"ev_vohist").then(function(x){return toObjects(parseCSV(x),HCOLS,"officer")}).catch(function(){return[]}):Promise.resolve([]);
+      return Promise.all([p,hp]).then(function(res){
+        attachPrev(vs,res[1]);
         var names={};vs.forEach(function(v){if(v.taluk)names[v.taluk]=1});
         var ts=Object.keys(names).sort().map(function(n){
           var o={name:n,tahsildar:"",phone:"",email:"",address:"",pincode:"",image:"",notes:""},e=extra[n.toLowerCase()]||{};
@@ -283,8 +341,8 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
   }
   function isYes(x){return /^(yes|y|true|smart)/i.test(x||"")}
   function val(x){return x?esc(x):na}
-  function tel(x){return x?'<a href="tel:'+esc(x.replace(/[^\d+]/g,""))+'">'+esc(x)+'</a>':na}
-  function mail(x){return x?'<a href="mailto:'+esc(x)+'">'+esc(x)+'</a>':na}
+  function tel(x){return x?esc(x):na}
+  function mail(x){return x?esc(x):na}
   function row(l,v){return"<dt>"+l+"</dt><dd>"+v+"</dd>"}
   function num(x){var n=parseFloat(String(x||"").replace(/[^\d.]/g,""));return isNaN(n)?0:n}
   function filled(k){return V.filter(function(v){return v[k]&&String(v[k]).trim()}).length}
@@ -324,8 +382,10 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
   /* ---------- cards ---------- */
   function villageCard(v){
     function r(ic,lab,txt,cls,title){return'<div class="vr"><span class="vi">'+IC[ic]+'</span><span class="vt"><small>'+lab+'</small><span'+(cls?' class="'+cls+'"':'')+(title?' title="'+esc(title)+'"':'')+'>'+(txt?esc(txt):'<i class="na">Not updated</i>')+'</span></span></div>'}
+    var im=imgUrl(v.image);
     return'<button class="vcard" data-id="'+esc(v.id)+'" aria-label="'+esc(v.name)+' village details">'+
-      '<div class="vtop"><span class="vtaluk">'+esc(v.taluk||"—")+' Taluk</span>'+(isYes(v.smart)?'<span class="vsmart">★ Smart Village</span>':'<span class="vsl">#'+esc(v.sl)+'</span>')+'</div>'+
+      '<div class="vimg"><div class="ph">'+IC.bld+'Office photo not added</div>'+(im?'<img loading="lazy" alt="Village office, '+esc(v.name)+'" src="'+esc(im)+'" onerror="this.remove()">':'')+
+        '<span class="vtaluk">'+esc(v.taluk||"—")+' Taluk</span>'+(isYes(v.smart)?'<span class="vsmart">★ Smart Village</span>':'')+'</div>'+
       '<h3 class="vname">'+esc(v.name)+'</h3>'+
       '<div class="vrows">'+r("user","Village Officer",v.officer)+r("phone","FTTH Number",v.ftth)+r("mail","Official Mail ID",v.email,"mail",v.email)+'</div>'+
       '<div class="vfoot"><span>View full details</span>'+IC.arrow+'</div></button>';
@@ -404,12 +464,12 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
       '<div class="ph">'+IC.bld+'Village office photo not added yet</div>'+(im?'<div class="cap">'+esc(v.name)+' Village Office</div>':'')+'</div>';
     openModal(photo+
       '<div class="vhead"><span class="vtaluk">'+esc(v.taluk)+' Taluk</span><h2>'+esc(v.name)+' Village'+(isYes(v.smart)?' ⭐':'')+'</h2><button class="close" aria-label="Close">✕</button></div>'+
-      '<div class="sec"><h4>Village Officer</h4><dl>'+row("Name",val(v.officer))+row("Mobile",tel(v.mobile))+row("Official mail ID",mail(v.email))+row("FTTH number",tel(v.ftth))+'</dl></div>'+
-      '<div class="sec"><h4>Location</h4><dl>'+row("Taluk",esc(v.taluk))+row("Address",val(v.address))+row("Pincode",val(v.pincode))+'</dl></div>'+
+      '<div class="sec"><h4>Village Officer</h4><dl>'+row("Name",val(v.officer))+row("Mobile",tel(v.mobile))+row("Official mail ID",mail(v.email))+row("FTTH number",tel(v.ftth))+'</dl></div>'+prevHtml(v)+
+      '<div class="sec"><h4>Location</h4><dl>'+row("Taluk",esc(v.taluk))+row("Address",val(v.address))+row("Pincode",val(v.pincode))+row("Distance from Collectorate",kmText(v.distance))+'</dl></div>'+
       '<div class="sec"><h4>Digital Status</h4><dl>'+row("Smart village",val(v.smart))+row("KFON status",val(v.kfon))+row("eOffice file movement",val(v.eoffice))+row("IT equipments (nos.)",val(v.it))+'</dl></div>'+
       '<div class="sec"><h4>Performance</h4><dl>'+row("Village ranking",val(v.ranking))+row("Staff strength",val(v.staff))+row("Achievements",val(v.achievements))+'</dl></div>'+
-      '<div class="actions">'+(v.mobile?'<a class="btn" href="tel:'+esc(v.mobile)+'">📞 Call officer</a>':'')+(v.email?'<a class="btn alt" href="mailto:'+esc(v.email)+'">✉️ E-mail</a>':'')+
-      '<a class="btn alt" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v.name+" village office "+(v.pincode||"")+" Kerala")+'">📍 Map</a></div>',"v="+v.id);
+      '<div class="actions">'+
+      '<a class="btn" target="_blank" rel="noopener" href="'+esc(dirUrl(v))+'">🧭 Directions from Collectorate, Alappuzha</a></div>',"v="+v.id);
   }
   function showTaluk(id){
     var t=T.filter(function(x){return x.id===id})[0];if(!t)return;
