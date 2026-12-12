@@ -1,93 +1,380 @@
 <!DOCTYPE html>
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ENTE VILLAGE |Village Directory|KSITM Alappuzha</title>
+<meta charset="utf-8">
+<title>Village &amp; Taluk Office Directory — Ente Village</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="format-detection" content="telephone=no,date=no,address=no,email=no">
+<style>
+:root{
+  --bg:#f6f4ef; --surface:#fff; --text:#1d1b18; --muted:#6b665d; --line:#e4dfd3;
+  --brand:#7a1f2b; --brand-soft:#f3e6e8; --accent:#b8892b; --ok:#2f7d4f;
+  --shadow:0 1px 2px rgba(40,30,20,.06),0 8px 22px rgba(40,30,20,.06);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#141210; --surface:#1e1b18; --text:#efeae1; --muted:#a39c8f; --line:#332e28;
+    --brand:#d9778a; --brand-soft:#3a2328; --accent:#e0b155; --ok:#6cc58d; --shadow:none; color-scheme:dark;}
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif;background:var(--bg);color:var(--text);
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+a{color:var(--brand)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 18px}
 
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Chilanka&display=swap"
-        rel="stylesheet">
+/* ---- masthead (logo + title + tagline) ---- */
+.mast{text-align:center;padding:30px 18px 18px}
+.logo{width:76px;height:76px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;background:var(--brand);color:#fff;font-size:34px;font-weight:700;overflow:hidden;border:3px solid var(--surface);box-shadow:var(--shadow)}
+.logo img{width:100%;height:100%;object-fit:cover}
+.mast h1{margin:0;font-size:clamp(24px,5vw,34px);letter-spacing:-.01em;font-family:Georgia,"Times New Roman",serif}
+.mast .tag{margin:2px 0 0;color:var(--muted);font-size:16px}
+.mast .counts{margin:12px 0 0;color:var(--brand);font-weight:600;font-size:14px;letter-spacing:.02em}
+.mast .counts i{font-style:normal;opacity:.55;margin:0 6px}
 
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+/* ---- tabs ---- */
+.tabs{display:flex;justify-content:center;gap:4px;border-bottom:1px solid var(--line);margin:0 auto;max-width:1100px;padding:0 18px}
+.tab{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:600;padding:12px 18px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tab[aria-selected=true]{color:var(--brand);border-bottom-color:var(--brand)}
 
-    <link rel="stylesheet" href="index.css">
+/* ---- filter bar ---- */
+.filters{position:sticky;top:0;z-index:5;background:var(--bg);padding:14px 0 10px;border-bottom:1px solid var(--line)}
+.frow{display:flex;gap:10px;flex-wrap:wrap}
+.frow input,.frow select{padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit;min-width:0}
+.frow input{flex:2 1 240px}
+.frow select{flex:1 1 150px}
+.reset{border:1px solid var(--line);background:transparent;color:var(--brand);font:inherit;font-weight:600;border-radius:10px;padding:11px 16px;cursor:pointer}
+.reset:hover{background:var(--brand-soft)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.status{margin:14px 0 10px;color:var(--muted);font-size:13.5px}
+
+/* ---- cards ---- */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;padding-bottom:30px}
+.card{display:flex;gap:14px;align-items:flex-start;text-align:left;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;box-shadow:var(--shadow);transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--brand);transform:translateY(-2px)}
+.avatar{flex:none;width:54px;height:54px;border-radius:50%;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-weight:700;font-size:22px;font-family:Georgia,serif;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.cb{min-width:0;flex:1}
+.cb h3{margin:0;font-size:16.5px;line-height:1.25}
+.cb .sub{color:var(--muted);font-size:13px;margin-top:1px}
+.line{font-size:13px;margin-top:6px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tag{font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:999px;background:var(--brand-soft);color:var(--brand)}
+.tag.g{background:rgba(184,137,43,.16);color:var(--accent)}
+.tag.ok{background:rgba(47,125,79,.14);color:var(--ok)}
+.empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:40px 0}
+
+/* ---- dashboard ---- */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0 14px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;border-top:3px solid var(--brand)}
+.kpi b{display:block;font-size:28px;line-height:1.1;font-family:Georgia,serif}
+.kpi span{color:var(--muted);font-size:13px}
+.kpi small{display:block;color:var(--muted);font-size:12px}
+.dcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;padding-bottom:30px}
+.dcard{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.dcard h3{margin:0 0 12px;font-size:15px}
+.bar{display:grid;grid-template-columns:120px 1fr 56px;gap:10px;align-items:center;width:100%;border:0;background:transparent;color:inherit;font:inherit;text-align:left;padding:4px 0}
+button.bar{cursor:pointer;border-radius:8px}
+button.bar:hover{background:var(--brand-soft)}
+.bar .lbl{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar .trk{height:9px;background:var(--brand-soft);border-radius:999px;overflow:hidden}
+.bar .fill{display:block;height:100%;background:var(--brand);border-radius:999px}
+.bar.low .fill{background:var(--accent)}
+.bar .num{font-size:12.5px;color:var(--muted);text-align:right}
+
+/* ---- modal ---- */
+.overlay{position:fixed;inset:0;background:rgba(15,10,5,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.overlay.open{display:flex}
+.modal{background:var(--surface);border-radius:18px;max-width:620px;width:100%;max-height:calc(100% - 8px);overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+.mhead{position:relative;padding:22px;display:flex;gap:16px;align-items:center;border-bottom:1px solid var(--line)}
+.mhead .avatar{width:68px;height:68px;font-size:28px}
+.mhead h2{margin:0;font-size:22px;font-family:Georgia,serif;line-height:1.2}
+.mhead .sub{color:var(--muted);font-size:14px}
+.close{position:absolute;top:10px;right:10px;border:0;background:var(--brand-soft);color:var(--brand);width:34px;height:34px;border-radius:50%;font-size:16px;cursor:pointer}
+.sec{padding:14px 22px;border-bottom:1px solid var(--line)}
+.sec h4{margin:0 0 8px;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+dl{display:grid;grid-template-columns:150px 1fr;gap:6px 12px;margin:0}
+dt{color:var(--muted);font-size:13.5px}
+dd{margin:0;word-break:break-word}
+.na{color:var(--muted);font-style:italic;opacity:.8}
+.vlist{display:flex;flex-wrap:wrap;gap:6px}
+.vlist button{border:1px solid var(--line);background:var(--brand-soft);color:var(--text);border-radius:999px;padding:4px 11px;font:inherit;font-size:13px;cursor:pointer}
+.actions{display:flex;gap:8px;flex-wrap:wrap;padding:16px 22px 20px}
+.btn{background:var(--brand);color:#fff;text-decoration:none;padding:9px 14px;border-radius:10px;font-weight:600;font-size:14px}
+.btn.alt{background:var(--brand-soft);color:var(--brand)}
+footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 30px;border-top:1px solid var(--line)}
+@media (max-width:520px){dl{grid-template-columns:1fr}dt{margin-top:6px}.bar{grid-template-columns:90px 1fr 50px}}
+</style>
 </head>
-
 <body>
-    <div class="glass-background"></div>
+<div class="mast">
+  <div class="logo" id="logo"><img src="assets/logo.png" alt="" onerror="this.remove();document.getElementById('logo').textContent='E'"></div>
+  <h1>Ente Village</h1>
+  <p class="tag">Village &amp; Taluk Office Directory</p>
+  <p class="counts" id="counts">Loading directory…</p>
+</div>
 
-    <header class="main-header">
-        <div class="header-content">
-            <h1 class="logo-malayalam">എന്റെ വില്ലേജ്</h1>
-            <p class="logo-sub-malayalam">ആലപ്പുഴ ജില്ലയിലെ വില്ലേജ് ഓഫീസുകളുടെ ഒരു കുട്ടി ഡാറ്റാബേസ്</p>
-        </div>
-    </header>
+<div class="tabs" role="tablist">
+  <button class="tab" role="tab" aria-selected="true" data-view="villages">Villages</button>
+  <button class="tab" role="tab" aria-selected="false" data-view="taluks">Taluk Offices</button>
+  <button class="tab" role="tab" aria-selected="false" data-view="dash">Dashboard</button>
+</div>
 
-    <main class="container">
-        <section class="stats-ribbon">
-            <div class="stat-card">
-                <i data-lucide="building-2"></i>
-                <div>
-                    <span class="stat-value" id="total-villages">0</span>
-                    <span class="stat-label">Villages</span>
-                </div>
-            </div>
-            <div class="stat-card">
-                <i data-lucide="layers"></i>
-                <div>
-                    <span class="stat-value" id="total-taluks">0</span>
-                    <span class="stat-label">Taluks</span>
-                </div>
-            </div>
-            <div class="stat-card">
-                <i data-lucide="shield-check"></i>
-                <div>
-                    <span class="stat-value">2</span>
-                    <span class="stat-label">RDOs</span>
-                </div>
-            </div>
-        </section>
+<div class="filters" id="filters"><div class="wrap"><div class="frow">
+  <input id="q" type="search" placeholder="Search village, officer, pincode, phone…" aria-label="Search">
+  <select id="ftaluk" aria-label="Taluk"><option value="All">All taluks</option></select>
+  <select id="fstatus" aria-label="Status">
+    <option value="all">All villages</option><option value="smart">Smart villages</option>
+    <option value="kfon">KFON connected</option><option value="eoffice">eOffice active</option>
+  </select>
+  <select id="sort" aria-label="Sort">
+    <option value="name">Sort: Name A–Z</option><option value="taluk">Sort: Taluk</option>
+    <option value="sl">Sort: Serial no.</option><option value="pin">Sort: Pincode</option>
+  </select>
+  <button class="reset" id="reset">Reset filters</button>
+</div></div></div>
 
-        <section class="controls">
-            <div class="search-wrapper">
-                <i data-lucide="search" class="search-icon"></i>
-                <input type="text" id="search-bar" placeholder="Search village, officer, mobile..." autocomplete="off">
-            </div>
+<main class="wrap">
+  <div class="status" id="status" role="status">Loading directory…</div>
+  <div class="grid" id="grid"></div>
+  <div id="dash" hidden></div>
+</main>
+<footer id="foot">Live from the Ente Village Google Sheet</footer>
 
-            <div class="filter-group">
-                <div class="select-wrapper">
-                    <i data-lucide="filter" class="filter-icon"></i>
-                    <select id="taluk-dropdown">
-                        <option value="">All Taluks</option>
-                    </select>
-                </div>
-            </div>
-        </section>
+<div class="overlay" id="ov" aria-hidden="true"><div class="modal" role="dialog" aria-modal="true" id="modal"></div></div>
 
-        <section class="loader" id="loading-message">
-            <div class="spinner"></div>
-            <p>Gathering data...</p>
-        </section>
+<script>
+(function(){
+  var state={view:"villages",taluk:"All",status:"all",q:"",sort:"name"};
+  var V=[],T=[],updated="";
+  var $=function(s){return document.querySelector(s)};
+  var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+  var na='<span class="na">Not updated</span>';
 
-        <section class="card-grid" id="village-list">
-            <!-- Cards will be injected here -->
-        </section>
-    </main>
+  /* ====== SETTINGS: change these two lines only ====== */
+  var SHEET_CSV_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vRIGB1-ZuQH_YYL-R9ms95_fFmBB7D-3AXhjUT4-GCowCRqqibeeHmY9NhSbjOcK4cDnG19KpGkNjWb/pub?gid=0&single=true&output=csv";
+  var TALUK_CSV_URL="";   /* optional: published CSV of a "Taluk" sheet tab (Taluk, Tahsildar, Phone, Email, Address, Pincode, Image, Notes) */
+  /* ==================================================== */
 
-    <footer class="main-footer">
-        <p>&copy; 2026 KSITM Alappuzha</p>
-    </footer>
+  var VCOLS=[["sl","sl"],["taluk","taluk"],["village name","name"],["village officer","officer"],["official mail","email"],["mobile","mobile"],["village_image","image"],["smart","smart"],["address","address"],["pincode","pincode"],["ftth","ftth"],["kfon","kfon"],["village ranking","ranking"],["staff","staff"],["achiev","achievements"],["eoffice","eoffice"],["it equip","it"]];
+  var TCOLS=[["taluk","name"],["tahsildar","tahsildar"],["phone","phone"],["email","email"],["address","address"],["pincode","pincode"],["image","image"],["notes","notes"]];
 
-    <script src="app.js"></script>
-    <script>
-        // Initialize Lucide icons
-        lucide.createIcons();
-    </script>
+  /* small CSV parser (handles quotes, commas and line breaks inside cells) */
+  function parseCSV(t){
+    var rows=[],r=[],f="",q=false,i=0,c;
+    t=t.replace(/^\uFEFF/,"");
+    for(;i<t.length;i++){
+      c=t[i];
+      if(q){ if(c==='"'){ if(t[i+1]==='"'){f+='"';i++} else q=false } else f+=c }
+      else if(c==='"') q=true;
+      else if(c===","){r.push(f);f=""}
+      else if(c==="\n"||c==="\r"){ if(c==="\r"&&t[i+1]==="\n")i++; r.push(f);f="";rows.push(r);r=[] }
+      else f+=c;
+    }
+    if(f!==""||r.length){r.push(f);rows.push(r)}
+    return rows;
+  }
+  function keyFor(h,table){h=String(h||"").trim().toLowerCase();for(var i=0;i<table.length;i++)if(h.indexOf(table[i][0])===0)return table[i][1];return null}
+  function cleanVal(v,k){
+    v=String(v==null?"":v).replace(/\s+/g," ").trim();
+    if(/^\{.*\}$/.test(v))return "";                       /* junk like {'No)': ''} */
+    if(/^\d+\.0+$/.test(v))v=v.replace(/\.0+$/,"");
+    if((k==="name"||k==="officer"||k==="taluk")&&v&&v===v.toUpperCase())v=v.toLowerCase().replace(/\b\w/g,function(c){return c.toUpperCase()});
+    if(k==="name"||k==="taluk")v=v.split(" ").map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(" ");
+    return v;
+  }
+  function toObjects(rows,table){
+    if(!rows.length)return[];
+    var keys=rows[0].map(function(h){return keyFor(h,table)}),out=[];
+    for(var i=1;i<rows.length;i++){
+      var o={};keys.forEach(function(k,j){if(k)o[k]=cleanVal(rows[i][j],k)});
+      if(o.name)out.push(o);
+    }
+    return out;
+  }
+  function slug(s){return String(s).toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")}
+  function fetchCSV(url,cacheKey){
+    var u=url+(url.indexOf("?")>-1?"&":"?")+"_="+Date.now();
+    return fetch(u,{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.text()}).then(function(t){
+      try{localStorage.setItem(cacheKey,t)}catch(e){} return t;
+    }).catch(function(err){
+      var c=null;try{c=localStorage.getItem(cacheKey)}catch(e){}
+      if(c)return c; throw err;                              /* offline: use last good copy */
+    });
+  }
+  function load(){
+    return fetchCSV(SHEET_CSV_URL,"ev_villages").then(function(t){
+      var vs=toObjects(parseCSV(t),VCOLS);
+      vs.forEach(function(v,i){v.id=slug(v.name+"-"+(v.taluk||""));v.sl=/^\d+$/.test(v.sl)?parseInt(v.sl,10):i+1});
+      var extra={};
+      var p=TALUK_CSV_URL?fetchCSV(TALUK_CSV_URL,"ev_taluks").then(function(x){toObjects(parseCSV(x),TCOLS).forEach(function(o){extra[o.name.toLowerCase()]=o})}).catch(function(){}):Promise.resolve();
+      return p.then(function(){
+        var names={};vs.forEach(function(v){if(v.taluk)names[v.taluk]=1});
+        var ts=Object.keys(names).sort().map(function(n){
+          var o={name:n,tahsildar:"",phone:"",email:"",address:"",pincode:"",image:"",notes:""},e=extra[n.toLowerCase()]||{};
+          for(var k in e)if(e[k])o[k]=e[k];
+          o.id=slug(n);o.villageCount=vs.filter(function(v){return v.taluk===n}).length;return o;
+        });
+        return{villages:vs,taluks:ts};
+      });
+    });
+  }
+
+  function isYes(x){return /^(yes|y|true|smart)/i.test(x||"")}
+  function val(x){return x?esc(x):na}
+  function tel(x){return x?'<a href="tel:'+esc(x.replace(/[^\d+]/g,""))+'">'+esc(x)+'</a>':na}
+  function mail(x){return x?'<a href="mailto:'+esc(x)+'">'+esc(x)+'</a>':na}
+  function row(l,v){return"<dt>"+l+"</dt><dd>"+v+"</dd>"}
+  function num(x){var n=parseFloat(String(x||"").replace(/[^\d.]/g,""));return isNaN(n)?0:n}
+  function filled(k){return V.filter(function(v){return v[k]&&String(v[k]).trim()}).length}
+  function pct(n){return V.length?Math.round(n*100/V.length):0}
+  function avatar(name,img){return'<span class="avatar">'+(img?'<img loading="lazy" alt="" src="'+esc(img)+'" onerror="this.remove()">':'')+esc(name.charAt(0))+'</span>'}
+
+  /* ---------- header counts ---------- */
+  function renderCounts(){
+    var smart=V.filter(function(v){return isYes(v.smart)}).length;
+    $("#counts").innerHTML=V.length+" Villages<i>•</i>"+T.length+" Taluks<i>•</i>"+smart+" Smart Villages";
+    $("#foot").textContent="Live from the Ente Village Google Sheet · loaded "+updated;
+  }
+
+  /* ---------- filters ---------- */
+  function fillTalukSelect(){
+    $("#ftaluk").innerHTML='<option value="All">All taluks</option>'+T.map(function(t){return'<option value="'+esc(t.name)+'">'+esc(t.name)+' ('+t.villageCount+')</option>'}).join("");
+    $("#ftaluk").value=state.taluk;
+  }
+  function filtered(){
+    var q=state.q.trim().toLowerCase();
+    var l=V.filter(function(v){
+      if(state.taluk!=="All"&&v.taluk!==state.taluk)return false;
+      if(state.status==="smart"&&!isYes(v.smart))return false;
+      if(state.status==="kfon"&&!isYes(v.kfon))return false;
+      if(state.status==="eoffice"&&!isYes(v.eoffice))return false;
+      return !q||[v.name,v.taluk,v.officer,v.pincode,v.mobile,v.email,v.ftth].join(" ").toLowerCase().indexOf(q)>-1;
+    });
+    l.sort(function(a,b){
+      if(state.sort==="sl")return a.sl-b.sl;
+      if(state.sort==="pin")return String(a.pincode).localeCompare(String(b.pincode))||a.name.localeCompare(b.name);
+      if(state.sort==="taluk")return a.taluk.localeCompare(b.taluk)||a.name.localeCompare(b.name);
+      return a.name.localeCompare(b.name);
+    });
+    return l;
+  }
+
+  /* ---------- cards ---------- */
+  function villageCard(v){
+    return'<button class="card" data-id="'+esc(v.id)+'">'+avatar(v.name,v.image)+
+      '<span class="cb"><h3>'+esc(v.name)+'</h3><div class="sub">'+esc(v.taluk)+' Taluk</div>'+
+      '<div class="line">👤 '+(v.officer?esc(v.officer):"Officer not updated")+'</div>'+
+      '<div class="line">📞 '+(v.mobile?esc(v.mobile):"—")+' &nbsp;·&nbsp; 📮 '+(v.pincode?esc(v.pincode):"—")+'</div>'+
+      '<div class="tags">'+(isYes(v.smart)?'<span class="tag g">Smart Village</span>':'')+(isYes(v.kfon)?'<span class="tag ok">KFON</span>':'')+(isYes(v.eoffice)?'<span class="tag">eOffice</span>':'')+'</div></span></button>';
+  }
+  function talukCard(t){
+    return'<button class="card" data-tid="'+esc(t.id)+'">'+avatar(t.name,t.image)+
+      '<span class="cb"><h3>'+esc(t.name)+' Taluk</h3><div class="sub">'+t.villageCount+' villages</div>'+
+      '<div class="line">🏛️ '+(t.tahsildar?esc(t.tahsildar):"Tahsildar not updated")+'</div>'+
+      '<div class="line">📞 '+(t.phone?esc(t.phone):"—")+'</div></span></button>';
+  }
+
+  /* ---------- dashboard ---------- */
+  function renderDash(){
+    var smart=V.filter(function(v){return isYes(v.smart)}).length,
+        kfon=V.filter(function(v){return isYes(v.kfon)}).length,
+        eo=V.filter(function(v){return isYes(v.eoffice)}).length,
+        staff=V.reduce(function(a,v){return a+num(v.staff)},0),
+        it=V.reduce(function(a,v){return a+num(v.it)},0),
+        uniq={};V.forEach(function(v){if(v.officer)uniq[v.officer.toLowerCase()]=1});
+    function kpi(n,l,s){return'<div class="kpi"><b>'+n+'</b><span>'+l+'</span>'+(s?'<small>'+s+'</small>':'')+'</div>'}
+    var k=kpi(V.length,"Villages","in "+T.length+" taluks")+kpi(T.length,"Taluk offices")+
+      kpi(smart,"Smart villages",pct(smart)+"% of villages")+kpi(kfon,"KFON connected",pct(kfon)+"% of villages")+
+      kpi(eo,"eOffice active",pct(eo)+"% of villages")+kpi(Object.keys(uniq).length,"Village officers")+
+      kpi(staff,"Total staff")+kpi(it,"IT equipments");
+    var max=Math.max.apply(null,T.map(function(t){return t.villageCount}).concat([1]));
+    var tb=T.slice().sort(function(a,b){return b.villageCount-a.villageCount}).map(function(t){
+      return'<button class="bar" data-bt="'+esc(t.name)+'"><span class="lbl">'+esc(t.name)+'</span><span class="trk"><span class="fill" style="width:'+(t.villageCount*100/max)+'%"></span></span><span class="num">'+t.villageCount+'</span></button>'}).join("");
+    var F=[["officer","Officer name"],["mobile","Mobile number"],["email","Official e-mail"],["ftth","Office phone / FTTH"],["pincode","Pincode"],["address","Address"],["image","Village image"],["smart","Smart village"],["kfon","KFON status"],["ranking","Ranking"],["staff","Staff strength"],["eoffice","eOffice"],["it","IT equipments"],["achievements","Achievements"]];
+    var fb=F.map(function(f){var n=filled(f[0]),p=pct(n);
+      return'<div class="bar'+(p<50?" low":"")+'"><span class="lbl">'+f[1]+'</span><span class="trk"><span class="fill" style="width:'+p+'%"></span></span><span class="num">'+n+'/'+V.length+'</span></div>'}).join("");
+    $("#dash").innerHTML='<div class="kpis">'+k+'</div><div class="dcols"><div class="dcard"><h3>Villages by taluk <small style="font-weight:400;color:var(--muted)">(click to filter)</small></h3>'+tb+'</div><div class="dcard"><h3>Data completeness</h3>'+fb+'</div></div>';
+  }
+
+  function render(){
+    var isDash=state.view==="dash";
+    $("#dash").hidden=!isDash;$("#grid").hidden=isDash;$("#status").hidden=isDash;
+    $("#filters").style.display=isDash?"none":"block";
+    var vOnly=state.view==="villages";
+    $("#ftaluk").style.display=$("#fstatus").style.display=$("#sort").style.display=vOnly?"":"none";
+    if(isDash){renderDash();return}
+    if(vOnly){
+      var l=filtered();
+      $("#status").textContent=l.length+" village"+(l.length===1?"":"s")+" found";
+      $("#grid").innerHTML=l.length?l.map(villageCard).join(""):'<div class="empty">No villages match your filters.</div>';
+    }else{
+      var q=state.q.trim().toLowerCase();
+      var tl=T.filter(function(t){return !q||(t.name+" "+t.tahsildar+" "+t.phone).toLowerCase().indexOf(q)>-1});
+      $("#status").textContent=tl.length+" taluk office"+(tl.length===1?"":"s");
+      $("#grid").innerHTML=tl.length?tl.map(talukCard).join(""):'<div class="empty">No taluks match.</div>';
+    }
+  }
+
+  /* ---------- popups ---------- */
+  function openModal(html,hash){
+    $("#modal").innerHTML=html;$("#ov").classList.add("open");$("#ov").setAttribute("aria-hidden","false");
+    document.body.style.overflow="hidden";
+    if(hash)history.replaceState(null,"","#"+hash);
+    $("#modal .close").focus();
+  }
+  function closeModal(){
+    $("#ov").classList.remove("open");$("#ov").setAttribute("aria-hidden","true");document.body.style.overflow="";
+    if(location.hash)history.replaceState(null,"",location.pathname+location.search);
+  }
+  function head(name,sub,img){return'<div class="mhead">'+avatar(name,img)+'<div><h2>'+esc(name)+'</h2><div class="sub">'+sub+'</div></div><button class="close" aria-label="Close">✕</button></div>'}
+  function showVillage(id){
+    var v=V.filter(function(x){return x.id===id})[0];if(!v)return;
+    openModal(head(v.name+" Village",esc(v.taluk)+" Taluk"+(isYes(v.smart)?" · ⭐ Smart Village":""),v.image)+
+      '<div class="sec"><h4>Village Officer</h4><dl>'+row("Name",val(v.officer))+row("Mobile",tel(v.mobile))+row("Official e-mail",mail(v.email))+row("Office phone (FTTH)",tel(v.ftth))+'</dl></div>'+
+      '<div class="sec"><h4>Location</h4><dl>'+row("Taluk",esc(v.taluk))+row("Address",val(v.address))+row("Pincode",val(v.pincode))+'</dl></div>'+
+      '<div class="sec"><h4>Digital Status</h4><dl>'+row("Smart village",val(v.smart))+row("KFON status",val(v.kfon))+row("eOffice file movement",val(v.eoffice))+row("IT equipments (nos.)",val(v.it))+'</dl></div>'+
+      '<div class="sec"><h4>Performance</h4><dl>'+row("Village ranking",val(v.ranking))+row("Staff strength",val(v.staff))+row("Achievements",val(v.achievements))+'</dl></div>'+
+      '<div class="actions">'+(v.mobile?'<a class="btn" href="tel:'+esc(v.mobile)+'">📞 Call officer</a>':'')+(v.email?'<a class="btn alt" href="mailto:'+esc(v.email)+'">✉️ E-mail</a>':'')+
+      '<a class="btn alt" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(v.name+" village office "+(v.pincode||"")+" Kerala")+'">📍 Map</a></div>',"v="+v.id);
+  }
+  function showTaluk(id){
+    var t=T.filter(function(x){return x.id===id})[0];if(!t)return;
+    var vs=V.filter(function(v){return v.taluk===t.name}).sort(function(a,b){return a.name.localeCompare(b.name)});
+    openModal(head(t.name+" Taluk Office",t.villageCount+" villages",t.image)+
+      '<div class="sec"><h4>Taluk Office</h4><dl>'+row("Tahsildar",val(t.tahsildar))+row("Phone",tel(t.phone))+row("E-mail",mail(t.email))+row("Address",val(t.address))+row("Pincode",val(t.pincode))+(t.notes?row("Notes",esc(t.notes)):"")+'</dl></div>'+
+      '<div class="sec"><h4>Villages in this taluk</h4><div class="vlist">'+vs.map(function(v){return'<button data-id="'+esc(v.id)+'">'+esc(v.name)+'</button>'}).join("")+'</div></div>',"t="+t.id);
+  }
+  function fromHash(){var m=location.hash.match(/^#([vt])=(.+)$/);if(m)m[1]==="v"?showVillage(m[2]):showTaluk(m[2])}
+
+  /* ---------- events ---------- */
+  function setView(v){state.view=v;document.querySelectorAll(".tab").forEach(function(b){b.setAttribute("aria-selected",b.dataset.view===v)});render()}
+  document.addEventListener("click",function(e){
+    if(e.target===$("#ov")){closeModal();return}
+    var bt=e.target.closest("[data-bt]");
+    if(bt){state.taluk=bt.dataset.bt;$("#ftaluk").value=state.taluk;setView("villages");window.scrollTo({top:0,behavior:"smooth"});return}
+    var t=e.target.closest("[data-view],.card,.close,.vlist button");if(!t)return;
+    if(t.dataset.view)setView(t.dataset.view);
+    else if(t.classList.contains("close"))closeModal();
+    else if(t.dataset.id)showVillage(t.dataset.id);
+    else if(t.dataset.tid)showTaluk(t.dataset.tid);
+  });
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal()});
+  $("#q").addEventListener("input",function(e){state.q=e.target.value;render()});
+  $("#ftaluk").addEventListener("change",function(e){state.taluk=e.target.value;render()});
+  $("#fstatus").addEventListener("change",function(e){state.status=e.target.value;render()});
+  $("#sort").addEventListener("change",function(e){state.sort=e.target.value;render()});
+  $("#reset").addEventListener("click",function(){state={view:state.view,taluk:"All",status:"all",q:"",sort:"name"};$("#q").value="";$("#ftaluk").value="All";$("#fstatus").value="all";$("#sort").value="name";render()});
+  window.addEventListener("hashchange",function(){location.hash?fromHash():closeModal()});
+
+  load().then(function(d){
+    V=d.villages;T=d.taluks;updated=new Date().toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"});
+    renderCounts();fillTalukSelect();render();fromHash();
+  }).catch(function(){
+    $("#status").textContent="Could not load the Google Sheet. Check that it is published to the web as CSV and the link in SHEET_CSV_URL is correct.";$("#counts").textContent="";
+  });
+})();
+</script>
 </body>
-
 </html>
