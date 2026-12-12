@@ -202,6 +202,45 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
 .tl b{display:block;font-weight:600}
 .tl span,.tl em{display:block;font-size:13px;color:var(--muted);font-style:normal}
 @media (max-width:520px){dl{grid-template-columns:1fr}dt{margin-top:6px}.bar{grid-template-columns:90px 1fr 50px}}
+
+/* ---- v4: round photo on the left + fit-to-screen layout ---- */
+.wrap{width:100%;padding:0 clamp(12px,3vw,24px)}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:clamp(10px,2vw,18px)}
+.vcard{width:100%;min-width:0}
+.vmain{display:flex;align-items:center;gap:14px;padding:16px 16px 10px}
+.vpic{flex:none;position:relative;width:84px;height:84px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,var(--brand-soft),var(--surface));border:3px solid var(--surface);box-shadow:0 0 0 2px var(--brand),var(--shadow);display:grid;place-items:center}
+.vpic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .35s}
+.vcard:hover .vpic img{transform:scale(1.08)}
+.vpic .ph svg{width:34px;height:34px;fill:none;stroke:var(--brand);stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round;opacity:.65;display:block}
+.vinfo{min-width:0;flex:1}
+.vbadges{display:flex;gap:6px;flex-wrap:wrap}
+.vbadges .vtaluk{padding:2px 9px;font-size:10.5px}
+.vkfon{font-size:11px;font-weight:700;color:#fff;background:#8d68d6;padding:2px 8px;border-radius:999px}
+.vinfo .vname{margin:8px 0 0;font-size:18px;line-height:1.25;overflow-wrap:anywhere}
+.vrows{border-top:1px solid var(--line);padding:6px 16px 10px}
+@media (max-width:640px){
+  .mast{padding:20px 12px 12px}
+  .logo{width:60px;height:60px;font-size:28px}
+  .themebtn{top:10px;right:10px;width:38px;height:38px}
+  .mast .tag{font-size:11px;letter-spacing:.12em}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .kpi{padding:12px;gap:2px 10px}
+  .kico{width:38px;height:38px}
+  .kpi b{font-size:24px}
+  .kpi span{font-size:11px}
+  .kpi small{font-size:11px;margin-top:6px}
+  .tabs{padding:0 8px}.tab{flex:1;padding:11px 8px}
+  .filters{position:static}
+  .frow input{flex:1 1 100%}
+  .frow select{flex:1 1 calc(50% - 5px)}
+  .reset{flex:1 1 100%}
+  .overlay{padding:0;align-items:flex-end}
+  .modal,.modal.wide{max-width:100%;border-radius:18px 18px 0 0;max-height:92vh}
+  .ltable{max-height:60vh}
+  .ltable table{min-width:480px}
+}
+@media (min-width:641px) and (max-width:900px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (min-width:1200px){.wrap,.tabs{max-width:1240px}}
 </style>
 </head>
 <body>
@@ -412,9 +451,9 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
     function r(ic,lab,txt,cls,title){return'<div class="vr"><span class="vi">'+IC[ic]+'</span><span class="vt"><small>'+lab+'</small><span'+(cls?' class="'+cls+'"':'')+(title?' title="'+esc(title)+'"':'')+'>'+(txt?esc(txt):'<i class="na">Not updated</i>')+'</span></span></div>'}
     var im=imgUrl(v.image);
     return'<button class="vcard" data-id="'+esc(v.id)+'" aria-label="'+esc(v.name)+' village details">'+
-      '<div class="vimg"><div class="ph">'+IC.bld+'Office photo not added</div>'+(im?'<img loading="lazy" alt="Village office, '+esc(v.name)+'" src="'+esc(im)+'" onerror="this.remove()">':'')+
-        '<span class="vtaluk">'+esc(v.taluk||"—")+' Taluk</span>'+(isYes(v.smart)?'<span class="vsmart">★ Smart Village</span>':'')+'</div>'+
-      '<h3 class="vname">'+esc(v.name)+'</h3>'+
+      '<div class="vmain"><div class="vpic"><div class="ph">'+IC.bld+'</div>'+(im?'<img loading="lazy" alt="Village office, '+esc(v.name)+'" src="'+esc(im)+'" onerror="this.remove()">':'')+'</div>'+
+        '<div class="vinfo"><div class="vbadges"><span class="vtaluk">'+esc(v.taluk||"—")+' Taluk</span>'+(isYes(v.smart)?'<span class="vsmart">★ Smart</span>':'')+(isYes(v.kfon)?'<span class="vkfon">KFON</span>':'')+'</div>'+
+        '<h3 class="vname">'+esc(v.name)+'</h3></div></div>'+
       '<div class="vrows">'+r("user","Village Officer",v.officer)+r("phone","FTTH Number",v.ftth)+r("mail","Official Mail ID",v.email,"mail",v.email)+'</div>'+
       '<div class="vfoot"><span>View full details</span>'+IC.arrow+'</div></button>';
   }
