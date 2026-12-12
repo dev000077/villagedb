@@ -9,7 +9,7 @@
 <script>try{var t=localStorage.getItem("ev_theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Chilanka&family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600&family=Merriweather:wght@700;900&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Chilanka&family=Nunito:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Poppins:wght@400;500;600&family=Merriweather:wght@700;900&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#f6f4ef; --surface:#fff; --text:#1d1b18; --muted:#6b665d; --line:#e4dfd3;
@@ -241,6 +241,22 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
 }
 @media (min-width:641px) and (max-width:900px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:1200px){.wrap,.tabs{max-width:1240px}}
+
+/* ---- v5: card colour + card font ---- */
+:root{--cc-bg:linear-gradient(160deg,#e9f6f4 0%,#ffffff 70%);--cc-line:#b7dcd6;--cc-main:#0f766e;--cc-soft:#d3eeea;--cc-foot:#0f766e;--cc-foot-t:#ffffff;--card-font:"Nunito","Poppins",system-ui,sans-serif}
+:root[data-theme="dark"]{--cc-bg:linear-gradient(160deg,#16302e 0%,#1b2423 70%);--cc-line:#2c5753;--cc-main:#5fd0c4;--cc-soft:#1f4440;--cc-foot:#1f4440;--cc-foot-t:#8ee6db}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--cc-bg:linear-gradient(160deg,#16302e 0%,#1b2423 70%);--cc-line:#2c5753;--cc-main:#5fd0c4;--cc-soft:#1f4440;--cc-foot:#1f4440;--cc-foot-t:#8ee6db}}
+.vcard{background:var(--cc-bg);border-color:var(--cc-line);font-family:var(--card-font)}
+.vcard:hover{border-color:var(--cc-main);box-shadow:0 10px 28px rgba(15,118,110,.22)}
+.vpic{box-shadow:0 0 0 2px var(--cc-main),var(--shadow)}
+.vpic .ph svg{stroke:var(--cc-main)}
+.vcard .vtaluk{background:var(--cc-soft);color:var(--cc-main)}
+.vcard .vname{font-family:var(--card-font);font-weight:800;font-size:19px;color:var(--text)}
+.vcard .vrows{border-top-color:var(--cc-line)}
+.vcard .vi{background:var(--cc-soft);color:var(--cc-main)}
+.vcard .vt small{font-family:var(--card-font);font-weight:700;color:var(--muted)}
+.vcard .vt span{font-family:var(--card-font);font-weight:600;font-size:14px}
+.vcard .vfoot{background:var(--cc-foot);color:var(--cc-foot-t);font-family:var(--card-font);font-weight:700}
 </style>
 </head>
 <body>
@@ -277,7 +293,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
   <div class="status" id="status" role="status">Loading directory…</div>
   <div class="grid" id="grid"></div>
 </main>
-<footer id="foot">Live from the Ente Village Google Sheet</footer>
+<footer id="foot">Live from the Ente Village DB Server</footer>
 
 <div class="overlay" id="ov" aria-hidden="true"><div class="modal" role="dialog" aria-modal="true" id="modal"></div></div>
 
@@ -420,7 +436,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
   function renderCounts(){
     var smart=V.filter(function(v){return isYes(v.smart)}).length;
     $("#counts").innerHTML='<div class="cstrip"><div class="ci"><b>'+V.length+'</b><span>Villages</span></div><div class="ci"><b>'+T.length+'</b><span>Taluks</span></div><div class="ci"><b>'+smart+'</b><span>Smart Villages</span></div></div>';
-    $("#foot").textContent="Live from the Ente Village Google Sheet · loaded "+updated;
+    $("#foot").textContent="Live from the Ente Village DB Server · loaded "+updated;
   }
 
   /* ---------- filters ---------- */
