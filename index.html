@@ -279,6 +279,13 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
 @media (max-width:640px){.ci span{font-size:10px;letter-spacing:.04em}}
 .mast .tag{font-family:"Poppins","Nunito",system-ui,sans-serif;font-weight:500;font-size:15px;letter-spacing:.02em;text-transform:none;line-height:1.5;max-width:640px;margin:8px auto 0}
 @media (max-width:640px){.mast .tag{font-size:13px;letter-spacing:.01em}}
+.vcard .tban{position:relative;height:150px;background:linear-gradient(135deg,color-mix(in srgb,var(--ac) 22%,var(--surface)),color-mix(in srgb,var(--ac) 8%,var(--surface)));overflow:hidden}
+.vcard .tban .ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--act)}
+.vcard .tban .ph svg{width:40px;height:40px;stroke:var(--act);fill:none;stroke-width:1.6;opacity:.75}
+.vcard .tban .ph small{font-size:11.5px;font-weight:700;letter-spacing:.04em;opacity:.75}
+.vcard .tban img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vcard .tban+.vmain{padding:12px 16px 14px}
+.ci span{line-height:1.3}
 </style>
 </head>
 <body>
@@ -300,7 +307,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
   <input id="q" type="search" placeholder="Search village, officer, pincode, phone…" aria-label="Search">
   <select id="ftaluk" aria-label="Taluk"><option value="All">All taluks</option></select>
   <select id="fstatus" aria-label="Status">
-    <option value="all">All villages</option><option value="smart">Smart Village Office – Completed</option><option value="smartuc">Smart Village Office – Under construction</option>
+    <option value="all">All villages</option><option value="smart">Smart Village Office - Completed</option><option value="smartuc">Smart Village Office - Under Construction</option>
     <option value="kfon">KFON connected</option><option value="eoffice">eOffice active</option>
   </select>
   <select id="sort" aria-label="Sort">
@@ -333,7 +340,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
   var TALUK_CSV_URL="";   /* optional: published CSV of a "Taluk" sheet tab (Taluk, Tahsildar, Phone, Email, Address, Pincode, Image, Notes) */
   /* ==================================================== */
 
-  var VCOLS=[["taluk office name","tname"],["taluk mobile","tphone"],["taluk phone","tphone"],["taluk official mail","temail"],["taluk mail","temail"],["taluk email","temail"],["tahsildar name","tahsildar"],["tahsildar mobile","tphone"],["tahsildar phone","tphone"],["tahsildar mail","temail"],["tahsildar email","temail"],["tahsildar","tahsildar"],["sl","sl"],["taluk","taluk"],["village name","name"],["village code","code"],["village officer","officer"],["official mail","email"],["mobile","mobile"],["village_image","image"],["smart","smart"],["address","address"],["pincode","pincode"],["ftth","ftth"],["kfon","kfon"],["village ranking","ranking"],["staff","staff"],["achiev","achievements"],["eoffice","eoffice"],["it equip","it"],["previous","prevtext"],["location","loc"],["distance","distance"]];
+  var VCOLS=[["taluk image","timage"],["taluk photo","timage"],["taluk office name","tname"],["taluk mobile","tphone"],["taluk phone","tphone"],["taluk official mail","temail"],["taluk mail","temail"],["taluk email","temail"],["tahsildar name","tahsildar"],["tahsildar mobile","tphone"],["tahsildar phone","tphone"],["tahsildar mail","temail"],["tahsildar email","temail"],["tahsildar","tahsildar"],["sl","sl"],["taluk","taluk"],["village name","name"],["village code","code"],["village officer","officer"],["official mail","email"],["mobile","mobile"],["village_image","image"],["smart","smart"],["address","address"],["pincode","pincode"],["ftth","ftth"],["kfon","kfon"],["village ranking","ranking"],["staff","staff"],["achiev","achievements"],["eoffice","eoffice"],["it equip","it"],["previous","prevtext"],["location","loc"],["distance","distance"]];
   var HCOLS=[["village","village"],["taluk","taluk"],["officer","officer"],["mobile","mobile"],["joined","joined"],["relieved","relieved"],["remarks","remarks"]];
   var TCOLS=[["taluk","name"],["tahsildar","tahsildar"],["phone","phone"],["email","email"],["address","address"],["pincode","pincode"],["image","image"],["notes","notes"]];
 
@@ -395,9 +402,9 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
       (v.prevtext||"").split(/;|\n/).forEach(function(x){x=x.trim();if(x)v.prev.push({officer:x})});
     });
     (hist||[]).slice().reverse().forEach(function(h){                    /* newest row first */
-      var hv=(h.village||"").toLowerCase(),ht=(h.taluk||"").toLowerCase();
+      var hv=normName(h.village),ht=normName(h.taluk);
       for(var i=0;i<vs.length;i++){
-        if(vs[i].name.toLowerCase()===hv&&(!ht||vs[i].taluk.toLowerCase()===ht)){vs[i].prev.push(h);break}
+        if(normName(vs[i].name)===hv&&(!ht||normName(vs[i].taluk)===ht)){vs[i].prev.push(h);break}
       }
     });
   }
@@ -405,8 +412,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
     var p=v.prev||[];
     if(!p.length)return'<div class="sec"><h4>Previous Village Officers</h4><div class="na">No previous officer records yet.</div></div>';
     return'<div class="sec"><h4>Previous Village Officers<span class="cnt">'+p.length+'</span></h4><ol class="tl">'+p.map(function(o){
-      var d=[];if(o.joined)d.push("From "+o.joined);if(o.relieved)d.push("Relieved "+o.relieved);
-      return'<li><b>'+esc(o.officer)+'</b>'+(d.length?'<span>'+esc(d.join(" · "))+'</span>':'')+(o.mobile?'<span>Mobile: '+esc(o.mobile)+'</span>':'')+(o.remarks?'<em>'+esc(o.remarks)+'</em>':'')+'</li>';
+      return'<li><b>'+esc(o.officer)+'</b></li>';
     }).join("")+'</ol></div>';
   }
   function load(){
@@ -419,9 +425,16 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
       /* Taluk office details can be typed in the same sheet: columns "Tahsildar Name", "Tahsildar Mobile", "Tahsildar Mail"
          (fill them on any one row of each taluk, e.g. the first) */
       vs.forEach(function(v){var tk=(v.tname||v.taluk||"").replace(/\s*taluk(\s*office)?\s*$/i,"");if(!tk)return;var k=tk.toLowerCase(),t=tinfo[k]||(tinfo[k]={});
-        if(v.tahsildar&&!t.tahsildar)t.tahsildar=v.tahsildar;if(v.tphone&&!t.phone)t.phone=v.tphone;if(v.temail&&!t.email)t.email=v.temail});
+        if(v.tahsildar&&!t.tahsildar)t.tahsildar=v.tahsildar;if(v.tphone&&!t.phone)t.phone=v.tphone;if(v.temail&&!t.email)t.email=v.temail;if(v.timage&&!t.image)t.image=v.timage});
       var p=TALUK_CSV_URL?fetchCSV(TALUK_CSV_URL,"ev_taluks").then(function(x){toObjects(parseCSV(x),TCOLS).forEach(function(o){extra[o.name.toLowerCase()]=o})}).catch(function(){}):Promise.resolve();
-      var hp=VO_HISTORY_CSV_URL?fetchCSV(VO_HISTORY_CSV_URL,"ev_vohist").then(function(x){return toObjects(parseCSV(x),HCOLS,"officer")}).catch(function(){return[]}):Promise.resolve([]);
+      var hp0=VO_HISTORY_CSV_URL?fetchCSV(VO_HISTORY_CSV_URL,"ev_vohist").then(function(x){return toObjects(parseCSV(x),HCOLS,"officer")}).catch(function(){return[]}):Promise.resolve([]);
+      /* history built automatically by the GitHub Action (data/vo-history.json) */
+      function fmtD(d){if(!/^\d{4}-\d{2}-\d{2}$/.test(d||""))return d||"";var x=new Date(d+"T00:00:00");return isNaN(x)?d:x.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
+      var hj=fetch("data/vo-history.json?t="+Date.now()).then(function(r){return r.ok?r.json():null}).then(function(j){
+        var out=[];if(j&&j.villages)Object.keys(j.villages).forEach(function(k){var e=j.villages[k];
+          (e.previous||[]).forEach(function(q){out.push({village:e.village,taluk:e.taluk,officer:q.officer,mobile:q.mobile||"",joined:fmtD(q.joined),relieved:fmtD(q.relieved),remarks:"",_r:q.relieved||""})})});
+        out.sort(function(a,b){return a._r<b._r?-1:a._r>b._r?1:0});return out}).catch(function(){return[]});
+      var hp=Promise.all([hp0,hj]).then(function(a){return a[0].concat(a[1])});
       return Promise.all([p,hp]).then(function(res){
         attachPrev(vs,res[1]);
         var names={};vs.forEach(function(v){if(v.taluk)names[v.taluk]=1});
@@ -485,7 +498,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
   /* ---------- header counts ---------- */
   function renderCounts(){
     var smart=V.filter(isSmart).length,smartUC=V.filter(isSmartUC).length;
-    $("#counts").innerHTML='<div class="cstrip"><div class="ci"><b>'+V.length+'</b><span>Villages</span></div><div class="ci"><b>'+T.length+'</b><span>Taluks</span></div><div class="ci"><b>'+smart+'</b><span>Smart Completed</span></div><div class="ci"><b>'+smartUC+'</b><span>Under Construction</span></div></div>';
+    $("#counts").innerHTML='<div class="cstrip"><div class="ci"><b>'+V.length+'</b><span>Villages</span></div><div class="ci"><b>'+T.length+'</b><span>Taluks</span></div><div class="ci"><b>'+smart+'</b><span>Smart Village Office - Completed</span></div><div class="ci"><b>'+smartUC+'</b><span>Smart Village Office - Under Construction</span></div></div>';
     $("#foot").textContent="Live from the Ente Village DB Server · loaded "+updated;
   }
 
@@ -528,8 +541,8 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
     function r(ic,lab,txt,cls,title){return'<div class="vr"><span class="vi">'+IC[ic]+'</span><span class="vt"><small>'+lab+'</small><span'+(cls?' class="'+cls+'"':'')+(title?' title="'+esc(title)+'"':'')+'>'+(txt?esc(txt):'<i class="na">Not updated</i>')+'</span></span></div>'}
     var im=imgUrl(t.image);
     return'<button class="vcard" style="--ac:'+tcol(t.name)+'" data-tid="'+esc(t.id)+'" aria-label="'+esc(t.name)+' taluk office details">'+
-      '<div class="vmain"><div class="vpic"><div class="ph">'+IC.bld+'</div>'+(im?'<img loading="lazy" alt="Taluk office, '+esc(t.name)+'" src="'+esc(im)+'" onerror="this.remove()">':'')+'</div>'+
-        '<div class="vinfo"><div class="vbadges"><span class="vtaluk">'+t.villageCount+' Villages</span></div>'+
+      '<div class="tban"><div class="ph">'+IC.bld+'<small>Taluk office photo</small></div>'+(im?'<img loading="lazy" alt="Taluk office, '+esc(t.name)+'" src="'+esc(im)+'" onerror="this.remove()">':'')+'</div>'+
+      '<div class="vmain"><div class="vinfo"><div class="vbadges"><span class="vtaluk">'+t.villageCount+' Villages</span></div>'+
         '<h3 class="vname">'+esc(t.name)+' Taluk</h3></div></div>'+
       '<div class="vrows">'+r("user","Tahsildar",t.tahsildar)+r("phone","Mobile Number",t.phone)+r("mail","Official Mail ID",t.email,"mail",t.email)+'</div>'+
       '<div class="vfoot"><span>View full details</span>'+IC.arrow+'</div></button>';
@@ -558,8 +571,8 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
     $("#dash").innerHTML='<div class="kpis">'+
       kpi("home","#c2485f",V.length,"Villages","across "+T.length+" taluks")+
       kpi("bld","#3d8bd0",T.length,"Taluk offices","")+
-      kpi("star","#2f9e5b",smart,"Smart – Completed",pct(smart)+"% of villages · tap to view list",pct(smart),"smart")+
-      kpi("hammer","#e08a1e",smartUC,"Smart – Under construction",pct(smartUC)+"% of villages · tap to view list",pct(smartUC),"smartuc")+
+      kpi("star","#2f9e5b",smart,"Smart Village Office - Completed",pct(smart)+"% of villages · tap to view list",pct(smart),"smart")+
+      kpi("hammer","#e08a1e",smartUC,"Smart Village Office - Under Construction",pct(smartUC)+"% of villages · tap to view list",pct(smartUC),"smartuc")+
       kpi("wifi","#8d68d6",kfon,"KFON connected",pct(kfon)+"% of villages · tap to view list",pct(kfon),"kfon")+
       kpi("file","#e0703f",eo,"eOffice active",pct(eo)+"% of villages",pct(eo))+'</div>';
   }
@@ -614,7 +627,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
   }
   /* ---------- KFON / Smart village lists + Excel download ---------- */
   function listFor(kind){return V.filter(function(v){return kind==="kfon"?isYes(v.kfon):kind==="smartuc"?isSmartUC(v):isSmart(v)}).sort(function(a,b){return a.taluk.localeCompare(b.taluk)||a.name.localeCompare(b.name)})}
-  var LT={kfon:"KFON Connected Village Offices",smart:"Smart Village Offices – Completed",smartuc:"Smart Village Offices – Under Construction"};
+  var LT={kfon:"KFON Connected Village Offices",smart:"Smart Village Office - Completed",smartuc:"Smart Village Office - Under Construction"};
   var curList="kfon";
   function listRows(kind,q){
     q=(q||"").trim().toLowerCase();
