@@ -293,6 +293,11 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
   .kpi b{grid-row:1;grid-column:2;align-self:center;font-size:36px}
   .kpi > span:not(.kico){grid-column:1/3;grid-row:2;align-self:start;font-size:13px;line-height:1.4;letter-spacing:.04em;min-width:0;text-align:left}
 }
+.cpyrow{display:inline-flex;align-items:center;flex-wrap:wrap;gap:8px;max-width:100%}
+.cpy{display:inline-flex;align-items:center;gap:5px;font:600 11.5px/1 var(--card-font,inherit);padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--text);cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.cpy svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.cpy:hover{border-color:var(--brand);color:var(--brand)}
+.cpy.ok{background:#e3f4ea;border-color:#2f9e5b;color:#1d6b3d}
 </style>
 </head>
 <body>
@@ -497,6 +502,16 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
   function tel(x){return x?esc(x):na}
   function mail(x){return x?esc(x):na}
   function row(l,v){return"<dt>"+l+"</dt><dd>"+v+"</dd>"}
+  /* value + "Copy" button (copies plain text to the clipboard) */
+  function copyable(shown,raw,label){
+    if(!raw)return shown;
+    return'<span class="cpyrow">'+shown+'<button type="button" class="cpy" data-copy="'+esc(raw)+'" aria-label="Copy '+esc(label)+'" title="Copy '+esc(label)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span>Copy</span></button></span>'}
+  function copyText(btn){
+    var txt=btn.getAttribute("data-copy"),lab=btn.querySelector("span");
+    function done(ok){lab.textContent=ok?"Copied ✓":"Press Ctrl+C";btn.classList.toggle("ok",ok);clearTimeout(btn._t);btn._t=setTimeout(function(){lab.textContent="Copy";btn.classList.remove("ok")},1600)}
+    function fallback(){try{var a=document.createElement("textarea");a.value=txt;a.setAttribute("readonly","");a.style.cssText="position:fixed;left:-9999px;top:0";document.body.appendChild(a);a.select();var ok=document.execCommand("copy");document.body.removeChild(a);done(ok)}catch(e){done(false)}}
+    if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(txt).then(function(){done(true)},fallback);else fallback();
+  }
   function num(x){var n=parseFloat(String(x||"").replace(/[^\d.]/g,""));return isNaN(n)?0:n}
   function filled(k){return V.filter(function(v){return v[k]&&String(v[k]).trim()}).length}
   function pct(n){return V.length?Math.round(n*100/V.length):0}
@@ -618,7 +633,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
       '<div class="ph">'+IC.bld+'Village office photo not added yet</div>'+(im?'<div class="cap">'+esc(v.name)+' Village Office</div>':'')+'</div>';
     openModal(photo+
       '<div class="vhead" style="--ac:'+tcol(v.taluk)+'"><span class="vtaluk">'+esc(v.taluk)+' Taluk</span>'+(v.code?'<span class="vcode" title="Village code">Code '+esc(v.code)+'</span>':'')+'<h2>'+esc(v.name)+' Village'+(isSmart(v)?' ⭐':'')+'</h2><button class="close" aria-label="Close">✕</button></div>'+
-      '<div class="sec"><h4>Village Officer</h4><dl>'+row("Name",val(v.officer))+row("Mobile",tel(v.mobile))+row("Official mail ID",mail(v.email))+row("FTTH number",tel(v.ftth))+'</dl></div>'+prevHtml(v)+
+      '<div class="sec"><h4>Village Officer</h4><dl>'+row("Name",val(v.officer))+row("Mobile",tel(v.mobile))+row("Official mail ID",copyable(mail(v.email),v.email,"official mail ID"))+row("FTTH number",copyable(tel(v.ftth),v.ftth,"FTTH number"))+'</dl></div>'+prevHtml(v)+
       '<div class="sec"><h4>Location</h4><dl>'+row("Village code",v.code?'<span class="codeval">'+esc(v.code)+'</span>':na)+row("Taluk",esc(v.taluk))+row("Address",val(v.address))+row("Pincode",val(v.pincode))+row("Distance from Collectorate",kmText(v.distance))+'</dl></div>'+
       '<div class="sec"><h4>Digital Status</h4><dl>'+row("Smart village",val(v.smart))+row("KFON status",val(v.kfon))+row("eOffice file movement",val(v.eoffice))+row("IT equipments (nos.)",val(v.it))+'</dl></div>'+
       '<div class="sec"><h4>Performance</h4><dl>'+row("Village ranking",val(v.ranking))+row("Staff strength",val(v.staff))+row("Achievements",val(v.achievements))+'</dl></div>'+
@@ -629,7 +644,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
     var t=T.filter(function(x){return x.id===id})[0];if(!t)return;
     var vs=V.filter(function(v){return v.taluk===t.name}).sort(function(a,b){return a.name.localeCompare(b.name)});
     openModal(head(t.name+" Taluk Office",t.villageCount+" villages",t.image)+
-      '<div class="sec"><h4>Taluk Office</h4><dl>'+row("Tahsildar",val(t.tahsildar))+row("Mobile",tel(t.phone))+row("E-mail",mail(t.email))+row("Address",val(t.address))+row("Pincode",val(t.pincode))+(t.notes?row("Notes",esc(t.notes)):"")+'</dl></div>'+
+      '<div class="sec"><h4>Taluk Office</h4><dl>'+row("Tahsildar",val(t.tahsildar))+row("Mobile",tel(t.phone))+row("Official mail ID",copyable(mail(t.email),t.email,"official mail ID"))+row("Address",val(t.address))+row("Pincode",val(t.pincode))+(t.notes?row("Notes",esc(t.notes)):"")+'</dl></div>'+
       '<div class="sec"><h4>Villages in this taluk</h4><div class="vlist">'+vs.map(function(v){return'<button data-id="'+esc(v.id)+'">'+esc(v.name)+'</button>'}).join("")+'</div></div>',"t="+t.id);
   }
   /* ---------- KFON / Smart village lists + Excel download ---------- */
@@ -683,8 +698,9 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
   function setView(v){state.view=v;document.querySelectorAll(".tab").forEach(function(b){b.setAttribute("aria-selected",b.dataset.view===v)});render()}
   document.addEventListener("click",function(e){
     if(e.target===$("#ov")){closeModal();return}
-    var t=e.target.closest("[data-view],.card,.vcard,.close,.vlist button,.kpi[data-list]");if(!t)return;
-    if(t.dataset.list)showList(t.dataset.list);
+    var t=e.target.closest("[data-view],.card,.vcard,.close,.vlist button,.kpi[data-list],.cpy");if(!t)return;
+    if(t.classList.contains("cpy"))copyText(t);
+    else if(t.dataset.list)showList(t.dataset.list);
     else if(t.dataset.view)setView(t.dataset.view);
     else if(t.classList.contains("close"))closeModal();
     else if(t.dataset.id)showVillage(t.dataset.id);
