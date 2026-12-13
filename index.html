@@ -333,7 +333,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
   var TALUK_CSV_URL="";   /* optional: published CSV of a "Taluk" sheet tab (Taluk, Tahsildar, Phone, Email, Address, Pincode, Image, Notes) */
   /* ==================================================== */
 
-  var VCOLS=[["sl","sl"],["taluk","taluk"],["village name","name"],["village code","code"],["village officer","officer"],["official mail","email"],["mobile","mobile"],["village_image","image"],["smart","smart"],["address","address"],["pincode","pincode"],["ftth","ftth"],["kfon","kfon"],["village ranking","ranking"],["staff","staff"],["achiev","achievements"],["eoffice","eoffice"],["it equip","it"],["previous","prevtext"],["location","loc"],["distance","distance"]];
+  var VCOLS=[["taluk office name","tname"],["taluk mobile","tphone"],["taluk phone","tphone"],["taluk official mail","temail"],["taluk mail","temail"],["taluk email","temail"],["tahsildar name","tahsildar"],["tahsildar mobile","tphone"],["tahsildar phone","tphone"],["tahsildar mail","temail"],["tahsildar email","temail"],["tahsildar","tahsildar"],["sl","sl"],["taluk","taluk"],["village name","name"],["village code","code"],["village officer","officer"],["official mail","email"],["mobile","mobile"],["village_image","image"],["smart","smart"],["address","address"],["pincode","pincode"],["ftth","ftth"],["kfon","kfon"],["village ranking","ranking"],["staff","staff"],["achiev","achievements"],["eoffice","eoffice"],["it equip","it"],["previous","prevtext"],["location","loc"],["distance","distance"]];
   var HCOLS=[["village","village"],["taluk","taluk"],["officer","officer"],["mobile","mobile"],["joined","joined"],["relieved","relieved"],["remarks","remarks"]];
   var TCOLS=[["taluk","name"],["tahsildar","tahsildar"],["phone","phone"],["email","email"],["address","address"],["pincode","pincode"],["image","image"],["notes","notes"]];
 
@@ -357,8 +357,8 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
     v=String(v==null?"":v).replace(/\s+/g," ").trim();
     if(/^\{.*\}$/.test(v))return "";                       /* junk like {'No)': ''} */
     if(/^\d+\.0+$/.test(v))v=v.replace(/\.0+$/,"");
-    if((k==="name"||k==="officer"||k==="taluk")&&v&&v===v.toUpperCase())v=v.toLowerCase().replace(/\b\w/g,function(c){return c.toUpperCase()});
-    if(k==="name"||k==="taluk"||k==="village")v=v.split(" ").map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(" ");
+    if((k==="name"||k==="officer"||k==="taluk"||k==="tname")&&v&&v===v.toUpperCase())v=v.toLowerCase().replace(/\b\w/g,function(c){return c.toUpperCase()});
+    if(k==="name"||k==="taluk"||k==="tname"||k==="village")v=v.split(" ").map(function(w){return w.charAt(0).toUpperCase()+w.slice(1)}).join(" ");
     return v;
   }
   function toObjects(rows,table,req){req=req||"name";
@@ -411,9 +411,15 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
   }
   function load(){
     return fetchCSV(SHEET_CSV_URL,"ev_villages").then(function(t){
-      var vs=toObjects(parseCSV(t),VCOLS);
+      var rows0=parseCSV(t),seenT=false;
+      if(rows0.length)rows0[0]=rows0[0].map(function(h){if(String(h).trim().toLowerCase()==="taluk"){if(seenT)return"Taluk Office Name";seenT=true}return h});
+      var vs=toObjects(rows0,VCOLS);
       vs.forEach(function(v,i){v.id=slug(v.name+"-"+(v.taluk||""));v.sl=/^\d+$/.test(v.sl)?parseInt(v.sl,10):i+1;if(!v.code)v.code=VCODES[normName(v.name)]||""});
-      var extra={};
+      var extra={},tinfo={};
+      /* Taluk office details can be typed in the same sheet: columns "Tahsildar Name", "Tahsildar Mobile", "Tahsildar Mail"
+         (fill them on any one row of each taluk, e.g. the first) */
+      vs.forEach(function(v){var tk=v.tname||v.taluk;if(!tk)return;var k=tk.toLowerCase(),t=tinfo[k]||(tinfo[k]={});
+        if(v.tahsildar&&!t.tahsildar)t.tahsildar=v.tahsildar;if(v.tphone&&!t.phone)t.phone=v.tphone;if(v.temail&&!t.email)t.email=v.temail});
       var p=TALUK_CSV_URL?fetchCSV(TALUK_CSV_URL,"ev_taluks").then(function(x){toObjects(parseCSV(x),TCOLS).forEach(function(o){extra[o.name.toLowerCase()]=o})}).catch(function(){}):Promise.resolve();
       var hp=VO_HISTORY_CSV_URL?fetchCSV(VO_HISTORY_CSV_URL,"ev_vohist").then(function(x){return toObjects(parseCSV(x),HCOLS,"officer")}).catch(function(){return[]}):Promise.resolve([]);
       return Promise.all([p,hp]).then(function(res){
@@ -421,6 +427,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
         var names={};vs.forEach(function(v){if(v.taluk)names[v.taluk]=1});
         var ts=Object.keys(names).sort().map(function(n){
           var o={name:n,tahsildar:"",phone:"",email:"",address:"",pincode:"",image:"",notes:""},e=extra[n.toLowerCase()]||{};
+          var ti=tinfo[n.toLowerCase()]||{};for(var q in ti)if(ti[q])o[q]=ti[q];
           for(var k in e)if(e[k])o[k]=e[k];
           o.id=slug(n);o.villageCount=vs.filter(function(v){return v.taluk===n}).length;return o;
         });
@@ -515,10 +522,14 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
       '<div class="vfoot"><span>View full details</span>'+IC.arrow+'</div></button>';
   }
   function talukCard(t){
-    return'<button class="card" data-tid="'+esc(t.id)+'">'+avatar(t.name,t.image)+
-      '<span class="cb"><h3>'+esc(t.name)+' Taluk</h3><div class="sub">'+t.villageCount+' villages</div>'+
-      '<div class="line">🏛️ '+(t.tahsildar?esc(t.tahsildar):"Tahsildar not updated")+'</div>'+
-      '<div class="line">📞 '+(t.phone?esc(t.phone):"—")+'</div></span></button>';
+    function r(ic,lab,txt,cls,title){return'<div class="vr"><span class="vi">'+IC[ic]+'</span><span class="vt"><small>'+lab+'</small><span'+(cls?' class="'+cls+'"':'')+(title?' title="'+esc(title)+'"':'')+'>'+(txt?esc(txt):'<i class="na">Not updated</i>')+'</span></span></div>'}
+    var im=imgUrl(t.image);
+    return'<button class="vcard" style="--ac:'+tcol(t.name)+'" data-tid="'+esc(t.id)+'" aria-label="'+esc(t.name)+' taluk office details">'+
+      '<div class="vmain"><div class="vpic"><div class="ph">'+IC.bld+'</div>'+(im?'<img loading="lazy" alt="Taluk office, '+esc(t.name)+'" src="'+esc(im)+'" onerror="this.remove()">':'')+'</div>'+
+        '<div class="vinfo"><div class="vbadges"><span class="vtaluk">'+t.villageCount+' Villages</span></div>'+
+        '<h3 class="vname">'+esc(t.name)+' Taluk</h3></div></div>'+
+      '<div class="vrows">'+r("user","Tahsildar",t.tahsildar)+r("phone","Mobile Number",t.phone)+r("mail","Official Mail ID",t.email,"mail",t.email)+'</div>'+
+      '<div class="vfoot"><span>View full details</span>'+IC.arrow+'</div></button>';
   }
 
   /* ---------- dashboard ---------- */
@@ -559,7 +570,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
       $("#grid").innerHTML=l.length?l.map(villageCard).join(""):'<div class="empty">No villages match your filters.</div>';
     }else{
       var q=state.q.trim().toLowerCase();
-      var tl=T.filter(function(t){return !q||(t.name+" "+t.tahsildar+" "+t.phone).toLowerCase().indexOf(q)>-1});
+      var tl=T.filter(function(t){return !q||(t.name+" "+t.tahsildar+" "+t.phone+" "+t.email).toLowerCase().indexOf(q)>-1});
       $("#status").textContent=tl.length+" taluk office"+(tl.length===1?"":"s");
       $("#grid").innerHTML=tl.length?tl.map(talukCard).join(""):'<div class="empty">No taluks match.</div>';
     }
@@ -595,7 +606,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
     var t=T.filter(function(x){return x.id===id})[0];if(!t)return;
     var vs=V.filter(function(v){return v.taluk===t.name}).sort(function(a,b){return a.name.localeCompare(b.name)});
     openModal(head(t.name+" Taluk Office",t.villageCount+" villages",t.image)+
-      '<div class="sec"><h4>Taluk Office</h4><dl>'+row("Tahsildar",val(t.tahsildar))+row("Phone",tel(t.phone))+row("E-mail",mail(t.email))+row("Address",val(t.address))+row("Pincode",val(t.pincode))+(t.notes?row("Notes",esc(t.notes)):"")+'</dl></div>'+
+      '<div class="sec"><h4>Taluk Office</h4><dl>'+row("Tahsildar",val(t.tahsildar))+row("Mobile",tel(t.phone))+row("E-mail",mail(t.email))+row("Address",val(t.address))+row("Pincode",val(t.pincode))+(t.notes?row("Notes",esc(t.notes)):"")+'</dl></div>'+
       '<div class="sec"><h4>Villages in this taluk</h4><div class="vlist">'+vs.map(function(v){return'<button data-id="'+esc(v.id)+'">'+esc(v.name)+'</button>'}).join("")+'</div></div>',"t="+t.id);
   }
   /* ---------- KFON / Smart village lists + Excel download ---------- */
