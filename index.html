@@ -242,27 +242,48 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
 @media (min-width:641px) and (max-width:900px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:1200px){.wrap,.tabs{max-width:1240px}}
 
-/* ---- v5: card colour + card font ---- */
-:root{--cc-bg:linear-gradient(160deg,#e9f6f4 0%,#ffffff 70%);--cc-line:#b7dcd6;--cc-main:#0f766e;--cc-soft:#d3eeea;--cc-foot:#0f766e;--cc-foot-t:#ffffff;--card-font:"Nunito","Poppins",system-ui,sans-serif}
-:root[data-theme="dark"]{--cc-bg:linear-gradient(160deg,#16302e 0%,#1b2423 70%);--cc-line:#2c5753;--cc-main:#5fd0c4;--cc-soft:#1f4440;--cc-foot:#1f4440;--cc-foot-t:#8ee6db}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--cc-bg:linear-gradient(160deg,#16302e 0%,#1b2423 70%);--cc-line:#2c5753;--cc-main:#5fd0c4;--cc-soft:#1f4440;--cc-foot:#1f4440;--cc-foot-t:#8ee6db}}
-.vcard{background:var(--cc-bg);border-color:var(--cc-line);font-family:var(--card-font)}
-.vcard:hover{border-color:var(--cc-main);box-shadow:0 10px 28px rgba(15,118,110,.22)}
-.vpic{box-shadow:0 0 0 2px var(--cc-main),var(--shadow)}
-.vpic .ph svg{stroke:var(--cc-main)}
-.vcard .vtaluk{background:var(--cc-soft);color:var(--cc-main)}
-.vcard .vname{font-family:var(--card-font);font-weight:800;font-size:19px;color:var(--text)}
-.vcard .vrows{border-top-color:var(--cc-line)}
-.vcard .vi{background:var(--cc-soft);color:var(--cc-main)}
+/* ---- v6: professional taluk-coloured cards ---- */
+:root{--lift:0%;--card-font:"Nunito","Poppins",system-ui,sans-serif}
+:root[data-theme="dark"]{--lift:48%}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--lift:48%}}
+.vcard{--ac:#0f766e;--act:color-mix(in srgb,var(--ac),#fff var(--lift));--soft:color-mix(in srgb,var(--ac) 11%,var(--surface));
+  background:var(--surface);border:1px solid color-mix(in srgb,var(--ac) 22%,var(--line));font-family:var(--card-font);
+  box-shadow:0 1px 2px rgba(20,30,40,.06),0 6px 18px rgba(20,30,40,.07)}
+.vcard:hover{border-color:var(--ac);box-shadow:0 12px 30px color-mix(in srgb,var(--ac) 28%,transparent);transform:translateY(-3px)}
+.vcard .vmain{padding:16px 16px 18px;background:linear-gradient(135deg,var(--ac) 0%,color-mix(in srgb,var(--ac) 68%,#0a1220) 100%);position:relative}
+.vcard .vmain::after{content:"";position:absolute;right:-30px;top:-40px;width:130px;height:130px;border-radius:50%;background:rgba(255,255,255,.08);pointer-events:none}
+.vcard .vpic{border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.25);background:#fff}
+.vcard .vpic .ph svg{stroke:var(--ac)}
+.vcard .vinfo{position:relative;z-index:1}
+.vcard .vtaluk{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.vcard .vsmart{background:#ffd98a;color:#3b2a00}
+.vcard .vkfon{background:#fff;color:#5b3fa8}
+.vcard .vname{font-family:var(--card-font);font-weight:800;font-size:19px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.2)}
+.vcard .vrows{border-top:0;padding:10px 16px 12px;gap:4px}
+.vcard .vr+.vr{border-top:1px dashed color-mix(in srgb,var(--ac) 20%,var(--line))}
+.vcard .vi{background:var(--soft);color:var(--act)}
 .vcard .vt small{font-family:var(--card-font);font-weight:700;color:var(--muted)}
-.vcard .vt span{font-family:var(--card-font);font-weight:600;font-size:14px}
-.vcard .vfoot{background:var(--cc-foot);color:var(--cc-foot-t);font-family:var(--card-font);font-weight:700}
+.vcard .vt span{font-family:var(--card-font);font-weight:600;font-size:14px;color:var(--text)}
+.vcard .vt span.mail{font-size:12.5px;font-weight:500}
+.vcard .vfoot{background:var(--soft);color:var(--act);font-family:var(--card-font);font-weight:700;border-top:1px solid color-mix(in srgb,var(--ac) 18%,var(--line))}
+.vcard:hover .vfoot{background:var(--ac);color:#fff}
+/* popup: village code chip + taluk colour */
+.vhead .vcode{display:inline-block;margin:0 0 6px 6px;font-size:11.5px;font-weight:700;letter-spacing:.06em;padding:3px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--text);font-variant-numeric:tabular-nums}
+.vhead[style] .vtaluk{background:color-mix(in srgb,var(--ac) 14%,var(--surface));color:color-mix(in srgb,var(--ac),#fff var(--lift))}
+.vhead[style]{border-top:4px solid var(--ac)}
+.codeval{font-weight:700;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+.cstrip{grid-template-columns:repeat(4,1fr)}
+.ci span{letter-spacing:.07em}
+.vcard .vsmart.uc{background:#fff;color:#9a3412}
+.vsmart.uc{background:#ffe3c2;color:#7a3a00}
+@media (max-width:640px){.ci span{font-size:10px;letter-spacing:.04em}}
+.mast .tag{font-family:"Poppins","Nunito",system-ui,sans-serif;font-weight:500;font-size:15px;letter-spacing:.02em;text-transform:none;line-height:1.5;max-width:640px;margin:8px auto 0}
+@media (max-width:640px){.mast .tag{font-size:13px;letter-spacing:.01em}}
 </style>
 </head>
 <body>
 <div class="mast">
   <button class="themebtn" id="themebtn" type="button" aria-label="Switch to dark mode" title="Light / dark mode"></button>
-  <div class="logo" id="logo"><img src="assets/logo.png" alt="" onerror="this.remove();var l=document.getElementById('logo');l.textContent='വി';l.style.fontFamily='var(--ml)'"></div>
   <h1 lang="ml">എന്റെ വില്ലേജ്</h1>
   <p class="tag">Comprehensive Digital Database of Village and Taluk Offices in Alappuzha District</p>
   <div class="counts" id="counts">Loading directory…</div>
@@ -279,7 +300,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
   <input id="q" type="search" placeholder="Search village, officer, pincode, phone…" aria-label="Search">
   <select id="ftaluk" aria-label="Taluk"><option value="All">All taluks</option></select>
   <select id="fstatus" aria-label="Status">
-    <option value="all">All villages</option><option value="smart">Smart villages</option>
+    <option value="all">All villages</option><option value="smart">Smart – Completed</option><option value="smartuc">Smart – Under construction</option>
     <option value="kfon">KFON connected</option><option value="eoffice">eOffice active</option>
   </select>
   <select id="sort" aria-label="Sort">
@@ -312,7 +333,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
   var TALUK_CSV_URL="";   /* optional: published CSV of a "Taluk" sheet tab (Taluk, Tahsildar, Phone, Email, Address, Pincode, Image, Notes) */
   /* ==================================================== */
 
-  var VCOLS=[["sl","sl"],["taluk","taluk"],["village name","name"],["village officer","officer"],["official mail","email"],["mobile","mobile"],["village_image","image"],["smart","smart"],["address","address"],["pincode","pincode"],["ftth","ftth"],["kfon","kfon"],["village ranking","ranking"],["staff","staff"],["achiev","achievements"],["eoffice","eoffice"],["it equip","it"],["previous","prevtext"],["location","loc"],["distance","distance"]];
+  var VCOLS=[["sl","sl"],["taluk","taluk"],["village name","name"],["village code","code"],["village officer","officer"],["official mail","email"],["mobile","mobile"],["village_image","image"],["smart","smart"],["address","address"],["pincode","pincode"],["ftth","ftth"],["kfon","kfon"],["village ranking","ranking"],["staff","staff"],["achiev","achievements"],["eoffice","eoffice"],["it equip","it"],["previous","prevtext"],["location","loc"],["distance","distance"]];
   var HCOLS=[["village","village"],["taluk","taluk"],["officer","officer"],["mobile","mobile"],["joined","joined"],["relieved","relieved"],["remarks","remarks"]];
   var TCOLS=[["taluk","name"],["tahsildar","tahsildar"],["phone","phone"],["email","email"],["address","address"],["pincode","pincode"],["image","image"],["notes","notes"]];
 
@@ -391,7 +412,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
   function load(){
     return fetchCSV(SHEET_CSV_URL,"ev_villages").then(function(t){
       var vs=toObjects(parseCSV(t),VCOLS);
-      vs.forEach(function(v,i){v.id=slug(v.name+"-"+(v.taluk||""));v.sl=/^\d+$/.test(v.sl)?parseInt(v.sl,10):i+1});
+      vs.forEach(function(v,i){v.id=slug(v.name+"-"+(v.taluk||""));v.sl=/^\d+$/.test(v.sl)?parseInt(v.sl,10):i+1;if(!v.code)v.code=VCODES[normName(v.name)]||""});
       var extra={};
       var p=TALUK_CSV_URL?fetchCSV(TALUK_CSV_URL,"ev_taluks").then(function(x){toObjects(parseCSV(x),TCOLS).forEach(function(o){extra[o.name.toLowerCase()]=o})}).catch(function(){}):Promise.resolve();
       var hp=VO_HISTORY_CSV_URL?fetchCSV(VO_HISTORY_CSV_URL,"ev_vohist").then(function(x){return toObjects(parseCSV(x),HCOLS,"officer")}).catch(function(){return[]}):Promise.resolve([]);
@@ -409,6 +430,18 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
   }
 
 
+/* Village codes: Census 2011 / LGD codes from the OSM wiki page "Villages in Alappuzha District".
+     A "Village Code" column in the Google Sheet (if present) overrides this table. */
+  var VCODES={"ala":"628272","alappuzhawest":"913812","ambalappuzha":"628229","ambalappuzhanorth":"916074","arattupuzha":"628255","arookutty":"628214","aroor":"628215","arthunkal":"916075","aryadsouth":"628227","bharanikkavu":"628290","champakkulam":"628244","chengannur":"628270","chennithala":"628288","cheppad":"628260","cheriyanad":"628274","cherthalanorth":"628211","cherthalasouth":"628212","cheruthana":"628251","chingoli":"628259","chunakkara":"628282","edathua":"628247","ennakkad":"628267","ezhupunna":"628216","haripad":"628256","kadakkarappally":"628210","kainakarynorth":"628236","kainakarysouth":"628237","kalavoor":"628226","kandalloor":"628264","kanjikkuzhi":"628224","kannamangalam":"628287","karthikappally":"628258","karumady":"628230","karuvatta":"628250","kattanam":"628291","kavalam":"628240","kayamkulam":"913815","keerikkad":"628262","kodamthuruth":"628217","kokkothamangalam":"628223","komalapuram":"628234","krishnapuram":"628266","kumarapuram":"628257","kunnumma":"628239","kurattissery":"628277","kuthiathode":"628219","mannanchery":"628232","mannar":"628276","mararikkulamnorth":"628213","mavelikkara":"913814","mulakuzha":"628271","mullakkal":"628228","muthukulam":"628263","muttar":"628248","nedumudi":"628245","neelamperoor":"628241","noornad":"628283","palamel":"628284","pallippad":"628253","pallippuram":"628221","panavally":"628207","pandanad":"628268","paravoor":"913811","pathirappally":"628233","pathiyoor":"628261","pattanakkad":"628209","pazhaveedu":"913813","perumbalam":"628206","perungala":"628281","pulinkunnu":"628238","puliyoor":"628273","punnapra":"628235","purakkad":"628231","puthuppally":"628265","ramankary":"628243","thaikattussery":"628218","thakazhy":"628246","thalavady":"628249","thamarakkulam":"628285","thanneermukkamnorth":"628222","thanneermukkamsouth":"913810","thazhakara":"628289","thekkekara":"628280","thiruvanvandoor":"628269","thrikkunnapuzha":"628254","thriperumthura":"628278","thuravoorthekku":"628208","vallikunnam":"628286","vayalar":"628220","veeyapuram":"628252","veliyanad":"628242","venmony":"628275","vettiyar":"628279"};
+  function normName(s){return String(s||"").replace(/\(.*?\)/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
+  var TCOL={ambalappuzha:"#0f766e",cherthala:"#1d4ed8",kuttanad:"#15803d",karthikappally:"#b45309",mavelikkara:"#6d28d9",chengannur:"#be123c"};
+  var TPAL=["#0e7490","#4338ca","#a16207","#9d174d","#166534","#9a3412"];
+  function tcol(t){
+    var k=normName(t);if(TCOL[k])return TCOL[k];
+    for(var i=0,h=0;i<k.length;i++)h=(h*31+k.charCodeAt(i))>>>0;
+    return TPAL[h%TPAL.length];
+  }
+
   var IC={
     user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
     phone:'<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',
@@ -423,6 +456,13 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
     return m?"https://drive.google.com/thumbnail?id="+m[1]+"&sz=w1200":u;
   }
   function isYes(x){return /^(yes|y|true|smart)/i.test(x||"")}
+  /* Smart village status from the sheet: "Completed" -> done, "Under Construction" -> uc */
+  function smartSt(x){x=String(x||"").trim();if(!x)return"";
+    if(/under|construct|progress|ongoing|pending|u\/c/i.test(x))return"uc";
+    if(/^(completed|complete|done|yes|y|true|smart|ready|functioning|inaugurated)/i.test(x))return"done";
+    return""}
+  function isSmart(v){return smartSt(v.smart)==="done"}
+  function isSmartUC(v){return smartSt(v.smart)==="uc"}
   function val(x){return x?esc(x):na}
   function tel(x){return x?esc(x):na}
   function mail(x){return x?esc(x):na}
@@ -434,8 +474,8 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
 
   /* ---------- header counts ---------- */
   function renderCounts(){
-    var smart=V.filter(function(v){return isYes(v.smart)}).length;
-    $("#counts").innerHTML='<div class="cstrip"><div class="ci"><b>'+V.length+'</b><span>Villages</span></div><div class="ci"><b>'+T.length+'</b><span>Taluks</span></div><div class="ci"><b>'+smart+'</b><span>Smart Villages</span></div></div>';
+    var smart=V.filter(isSmart).length,smartUC=V.filter(isSmartUC).length;
+    $("#counts").innerHTML='<div class="cstrip"><div class="ci"><b>'+V.length+'</b><span>Villages</span></div><div class="ci"><b>'+T.length+'</b><span>Taluks</span></div><div class="ci"><b>'+smart+'</b><span>Smart Completed</span></div><div class="ci"><b>'+smartUC+'</b><span>Under Construction</span></div></div>';
     $("#foot").textContent="Live from the Ente Village DB Server · loaded "+updated;
   }
 
@@ -448,10 +488,11 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
     var q=state.q.trim().toLowerCase();
     var l=V.filter(function(v){
       if(state.taluk!=="All"&&v.taluk!==state.taluk)return false;
-      if(state.status==="smart"&&!isYes(v.smart))return false;
+      if(state.status==="smart"&&!isSmart(v))return false;
+      if(state.status==="smartuc"&&!isSmartUC(v))return false;
       if(state.status==="kfon"&&!isYes(v.kfon))return false;
       if(state.status==="eoffice"&&!isYes(v.eoffice))return false;
-      return !q||[v.name,v.taluk,v.officer,v.pincode,v.mobile,v.email,v.ftth].join(" ").toLowerCase().indexOf(q)>-1;
+      return !q||[v.name,v.taluk,v.officer,v.pincode,v.mobile,v.email,v.ftth,v.code].join(" ").toLowerCase().indexOf(q)>-1;
     });
     l.sort(function(a,b){
       if(state.sort==="sl")return a.sl-b.sl;
@@ -466,9 +507,9 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
   function villageCard(v){
     function r(ic,lab,txt,cls,title){return'<div class="vr"><span class="vi">'+IC[ic]+'</span><span class="vt"><small>'+lab+'</small><span'+(cls?' class="'+cls+'"':'')+(title?' title="'+esc(title)+'"':'')+'>'+(txt?esc(txt):'<i class="na">Not updated</i>')+'</span></span></div>'}
     var im=imgUrl(v.image);
-    return'<button class="vcard" data-id="'+esc(v.id)+'" aria-label="'+esc(v.name)+' village details">'+
+    return'<button class="vcard" style="--ac:'+tcol(v.taluk)+'" data-id="'+esc(v.id)+'" aria-label="'+esc(v.name)+' village details">'+
       '<div class="vmain"><div class="vpic"><div class="ph">'+IC.bld+'</div>'+(im?'<img loading="lazy" alt="Village office, '+esc(v.name)+'" src="'+esc(im)+'" onerror="this.remove()">':'')+'</div>'+
-        '<div class="vinfo"><div class="vbadges"><span class="vtaluk">'+esc(v.taluk||"—")+' Taluk</span>'+(isYes(v.smart)?'<span class="vsmart">★ Smart</span>':'')+(isYes(v.kfon)?'<span class="vkfon">KFON</span>':'')+'</div>'+
+        '<div class="vinfo"><div class="vbadges"><span class="vtaluk">'+esc(v.taluk||"—")+' Taluk</span>'+(isSmart(v)?'<span class="vsmart">★ Smart</span>':isSmartUC(v)?'<span class="vsmart uc">🚧 Under Construction</span>':'')+(isYes(v.kfon)?'<span class="vkfon">KFON</span>':'')+'</div>'+
         '<h3 class="vname">'+esc(v.name)+'</h3></div></div>'+
       '<div class="vrows">'+r("user","Village Officer",v.officer)+r("phone","FTTH Number",v.ftth)+r("mail","Official Mail ID",v.email,"mail",v.email)+'</div>'+
       '<div class="vfoot"><span>View full details</span>'+IC.arrow+'</div></button>';
@@ -485,6 +526,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
     home:'<svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7M5 10v10h14V10M10 20v-6h4v6"/></svg>',
     bld:'<svg viewBox="0 0 24 24"><path d="M4 21V6l8-3 8 3v15M2 21h20M9 9h.01M15 9h.01M9 13h.01M15 13h.01M10 21v-4h4v4"/></svg>',
     star:'<svg viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.2 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/></svg>',
+    hammer:'<svg viewBox="0 0 24 24"><path d="M14 4l6 6-3 3-6-6zM11 7 3 15l2 2 2 2 8-8M4 21h8"/></svg>',
     wifi:'<svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h.01"/></svg>',
     file:'<svg viewBox="0 0 24 24"><path d="M6 3h8l5 5v13H6zM14 3v5h5M9 13h6M9 17h6"/></svg>',
     user:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
@@ -492,7 +534,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
     pc:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 21h8M12 16v5"/></svg>'
   };
   function renderDash(){
-    var smart=V.filter(function(v){return isYes(v.smart)}).length,
+    var smart=V.filter(isSmart).length,smartUC=V.filter(isSmartUC).length,
         kfon=V.filter(function(v){return isYes(v.kfon)}).length,
         eo=V.filter(function(v){return isYes(v.eoffice)}).length;
     function kpi(ic,color,n,label,sub,p,list){
@@ -502,7 +544,8 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
     $("#dash").innerHTML='<div class="kpis">'+
       kpi("home","#c2485f",V.length,"Villages","across "+T.length+" taluks")+
       kpi("bld","#3d8bd0",T.length,"Taluk offices","")+
-      kpi("star","#d9a021",smart,"Smart villages",pct(smart)+"% of villages · tap to view list",pct(smart),"smart")+
+      kpi("star","#2f9e5b",smart,"Smart – Completed",pct(smart)+"% of villages · tap to view list",pct(smart),"smart")+
+      kpi("hammer","#e08a1e",smartUC,"Smart – Under construction",pct(smartUC)+"% of villages · tap to view list",pct(smartUC),"smartuc")+
       kpi("wifi","#8d68d6",kfon,"KFON connected",pct(kfon)+"% of villages · tap to view list",pct(kfon),"kfon")+
       kpi("file","#e0703f",eo,"eOffice active",pct(eo)+"% of villages",pct(eo))+'</div>';
   }
@@ -540,9 +583,9 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
     var photo='<div class="photo">'+(im?'<img alt="Village office, '+esc(v.name)+'" src="'+esc(im)+'" onerror="this.remove()">':'')+
       '<div class="ph">'+IC.bld+'Village office photo not added yet</div>'+(im?'<div class="cap">'+esc(v.name)+' Village Office</div>':'')+'</div>';
     openModal(photo+
-      '<div class="vhead"><span class="vtaluk">'+esc(v.taluk)+' Taluk</span><h2>'+esc(v.name)+' Village'+(isYes(v.smart)?' ⭐':'')+'</h2><button class="close" aria-label="Close">✕</button></div>'+
+      '<div class="vhead" style="--ac:'+tcol(v.taluk)+'"><span class="vtaluk">'+esc(v.taluk)+' Taluk</span>'+(v.code?'<span class="vcode" title="Village code">Code '+esc(v.code)+'</span>':'')+'<h2>'+esc(v.name)+' Village'+(isSmart(v)?' ⭐':'')+'</h2><button class="close" aria-label="Close">✕</button></div>'+
       '<div class="sec"><h4>Village Officer</h4><dl>'+row("Name",val(v.officer))+row("Mobile",tel(v.mobile))+row("Official mail ID",mail(v.email))+row("FTTH number",tel(v.ftth))+'</dl></div>'+prevHtml(v)+
-      '<div class="sec"><h4>Location</h4><dl>'+row("Taluk",esc(v.taluk))+row("Address",val(v.address))+row("Pincode",val(v.pincode))+row("Distance from Collectorate",kmText(v.distance))+'</dl></div>'+
+      '<div class="sec"><h4>Location</h4><dl>'+row("Village code",v.code?'<span class="codeval">'+esc(v.code)+'</span>':na)+row("Taluk",esc(v.taluk))+row("Address",val(v.address))+row("Pincode",val(v.pincode))+row("Distance from Collectorate",kmText(v.distance))+'</dl></div>'+
       '<div class="sec"><h4>Digital Status</h4><dl>'+row("Smart village",val(v.smart))+row("KFON status",val(v.kfon))+row("eOffice file movement",val(v.eoffice))+row("IT equipments (nos.)",val(v.it))+'</dl></div>'+
       '<div class="sec"><h4>Performance</h4><dl>'+row("Village ranking",val(v.ranking))+row("Staff strength",val(v.staff))+row("Achievements",val(v.achievements))+'</dl></div>'+
       '<div class="actions">'+
@@ -556,8 +599,8 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
       '<div class="sec"><h4>Villages in this taluk</h4><div class="vlist">'+vs.map(function(v){return'<button data-id="'+esc(v.id)+'">'+esc(v.name)+'</button>'}).join("")+'</div></div>',"t="+t.id);
   }
   /* ---------- KFON / Smart village lists + Excel download ---------- */
-  function listFor(kind){return V.filter(function(v){return isYes(kind==="kfon"?v.kfon:v.smart)}).sort(function(a,b){return a.taluk.localeCompare(b.taluk)||a.name.localeCompare(b.name)})}
-  var LT={kfon:"KFON Connected Village Offices",smart:"Smart Village Offices"};
+  function listFor(kind){return V.filter(function(v){return kind==="kfon"?isYes(v.kfon):kind==="smartuc"?isSmartUC(v):isSmart(v)}).sort(function(a,b){return a.taluk.localeCompare(b.taluk)||a.name.localeCompare(b.name)})}
+  var LT={kfon:"KFON Connected Village Offices",smart:"Smart Village Offices – Completed",smartuc:"Smart Village Offices – Under Construction"};
   var curList="kfon";
   function listRows(kind,q){
     q=(q||"").trim().toLowerCase();
@@ -587,11 +630,11 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
     saveBlob(new Blob([csv],{type:"text/csv;charset=utf-8"}),base+".csv");
   }
   function downloadXlsx(kind,q){
-    var aoa=buildAoa(kind,q),base=(kind==="kfon"?"KFON_Connected_Villages":"Smart_Villages");
+    var aoa=buildAoa(kind,q),base=(kind==="kfon"?"KFON_Connected_Villages":kind==="smartuc"?"Smart_Villages_Under_Construction":"Smart_Villages_Completed");
     function go(){
       var ws=XLSX.utils.aoa_to_sheet(aoa);
       ws["!cols"]=[{wch:6},{wch:24},{wch:16},{wch:28},{wch:14},{wch:30},{wch:16},{wch:10},{wch:12}];
-      var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,kind==="kfon"?"KFON":"Smart Villages");
+      var wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,kind==="kfon"?"KFON":kind==="smartuc"?"Under Construction":"Completed");
       XLSX.writeFile(wb,base+".xlsx");
     }
     if(window.XLSX)return go();
