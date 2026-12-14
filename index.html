@@ -300,6 +300,28 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
 .cpy:hover{border-color:var(--brand);color:var(--brand)}
 .cpy.ok{background:#e3f4ea;border-color:#2f9e5b;color:#1d6b3d}
 .cpy.ok .i-copy{display:none}.cpy.ok .i-ok{display:block}
+
+/* ---- taluk popup: bottom tab bar (Basic / Network / Akshaya / Landmark / Location) ---- */
+.tw{--act:color-mix(in srgb,var(--ac),#fff var(--lift));display:flex;flex-direction:column;min-height:min(520px,88vh)}
+.tw .mhead{border-top:4px solid var(--ac)}
+.tw .mhead .avatar{background:color-mix(in srgb,var(--ac) 14%,var(--surface));color:var(--act)}
+.tw .sec h4{color:var(--act)}
+.tw .panel{display:none;flex:1}.tw .panel.on{display:block}
+.pnav{position:sticky;bottom:0;z-index:3;display:flex;background:var(--surface);border-top:1px solid var(--line);margin-top:auto;box-shadow:0 -4px 14px rgba(0,0,0,.06)}
+.ptab{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 2px 10px;border:0;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:600;cursor:pointer}
+.ptab svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ptab[aria-selected=true]{color:var(--act)}
+.ptab:hover{background:color-mix(in srgb,var(--ac) 8%,transparent)}
+.ptab span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding:14px 22px 0}
+.chip{font-size:13px;font-weight:700;padding:5px 12px;border-radius:999px;background:color-mix(in srgb,var(--ac) 13%,var(--surface));color:var(--act)}
+.mini{width:100%;border-collapse:collapse;font-size:13px}
+.mini th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:6px 8px;border-bottom:1px solid var(--line)}
+.mini td{padding:7px 8px;border-bottom:1px solid var(--line)}
+.mini .yes{color:var(--ok);font-weight:700}
+.scrollx{overflow:auto;max-height:240px}
+.tw .btn{background:var(--ac);color:#fff}.tw .btn.alt{background:color-mix(in srgb,var(--ac) 13%,var(--surface));color:var(--act)}
+.vr .vt span.dist{font-weight:700}
 </style>
 </head>
 <body>
@@ -409,6 +431,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
       v.name+" Village Office, "+(v.taluk?v.taluk+" Taluk, ":"")+"Alappuzha, Kerala"+(v.pincode?" "+v.pincode:"");
     return"https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(ORIGIN_TEXT)+"&destination="+encodeURIComponent(dest)+"&travelmode=driving";
   }
+  function distText(x){return x.distance?esc(/^[\d.]+$/.test(x.distance)?x.distance+" km":x.distance)+(x.hours?" · ≈ "+esc(x.hours):""):""}
   function kmText(x){return x?esc(/^[\d.]+$/.test(x)?x+" km":x):na}
   function attachPrev(vs,hist){
     vs.forEach(function(v){
@@ -471,7 +494,20 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
   var VALIAS={arookkutty:"arookutty",kanjikkuzhy:"kanjikkuzhi",kodamthuruthu:"kodamthuruth",kuthiathodu:"kuthiathode",mararikulamnorth:"mararikkulamnorth",thaneermkkomsouth:"thanneermukkamsouth",thaneermukkomnorth:"thanneermukkamnorth",thuravoorsouth:"thuravoorthekku",thykkattussery:"thaikattussery",mannancherry:"mannanchery",mullackal:"mullakkal",nooranad:"noornad",peringala:"perungala",thazhakkara:"thazhakara",thekkekkara:"thekkekara",thripperunthura:"thriperumthura",harippad:"haripad",pathiyur:"pathiyoor",thrikkunnappuzha:"thrikkunnapuzha",mulakkuzha:"mulakuzha",puliyur:"puliyoor",thiruvanvandur:"thiruvanvandoor",edathuva:"edathua",nedumudy:"nedumudi",neelamperur:"neelamperoor",pulimkunnu:"pulinkunnu",veliyanadu:"veliyanad"};
   Object.keys(VALIAS).forEach(function(k){if(VCODES[VALIAS[k]])VCODES[k]=VCODES[VALIAS[k]]});
   function normName(s){return String(s||"").replace(/\(.*?\)/g,"").toLowerCase().replace(/[^a-z0-9]/g,"")}
-  var TCOL={ambalappuzha:"#0f766e",cherthala:"#1d4ed8",kuttanad:"#15803d",karthikappally:"#b45309",mavelikkara:"#6d28d9",chengannur:"#be123c"};
+  var TCOL={ambalappuzha:"#0f766e",cherthala:"#1d4ed8",kuttanad:"#15803d",karthikappally:"#a21caf",mavelikkara:"#6d28d9",chengannur:"#be123c"};
+  /* ====== TALUK EXTRA DETAILS (edit here) ======
+     key = taluk name in lower case without spaces. Any field left "" shows "Not updated". */
+  var TEXTRA={
+    karthikappally:{
+      distance:"35", hours:"1 hr",
+      address:"Revenue Tower, Haripad, Karthikappally Taluk, Alappuzha, Kerala", pincode:"690514",
+      landmark:"Revenue Tower, Haripad (NH 66)", landmarkNote:"",
+      mapq:"Karthikappally Taluk Office, Revenue Tower, Haripad, Kerala",
+      kfon:"", kfonId:"", ftth:"", bandwidth:"", isp:"KFON",
+      akName:"", akAddress:"", akPhone:"", akDist:""
+    }
+  };
+  function tx(t){return TEXTRA[normName(t.name)]||{}}
   var TPAL=["#0e7490","#4338ca","#a16207","#9d174d","#166534","#9a3412"];
   function tcol(t){
     var k=normName(t);if(TCOL[k])return TCOL[k];
@@ -484,6 +520,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
     phone:'<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>',
     mail:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
     arrow:'<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    pin:'<svg viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
     bld:'<svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6M9 11h.01M15 11h.01"/></svg>'
   };
   /* Google Drive share links -> directly viewable image */
@@ -568,7 +605,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
       '<div class="tban"><div class="ph">'+IC.bld+'<small>Taluk office photo</small></div>'+(im?'<img loading="lazy" alt="Taluk office, '+esc(t.name)+'" src="'+esc(im)+'" onerror="this.remove()">':'')+'</div>'+
       '<div class="vmain"><div class="vinfo"><div class="vbadges"><span class="vtaluk">'+t.villageCount+' Villages</span></div>'+
         '<h3 class="vname">'+esc(t.name)+' Taluk</h3></div></div>'+
-      '<div class="vrows">'+r("user","Tahsildar",t.tahsildar)+r("phone","Mobile Number",t.phone)+r("mail","Official Mail ID",t.email,"mail",t.email)+'</div>'+
+      '<div class="vrows">'+r("user","Tahsildar",t.tahsildar)+r("phone","Mobile Number",t.phone)+r("mail","Official Mail ID",t.email,"mail",t.email)+(tx(t).distance?r("pin","From Collectorate",distText(tx(t)),"dist"):"")+'</div>'+
       '<div class="vfoot"><span>View full details</span>'+IC.arrow+'</div></button>';
   }
 
@@ -642,12 +679,42 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
       '<div class="actions">'+
       '<a class="btn" target="_blank" rel="noopener" href="'+esc(dirUrl(v))+'">🧭 Directions from Collectorate, Alappuzha</a></div>',"v="+v.id);
   }
+  var TI={
+    basic:'<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="15" rx="2"/><path d="M9 5V3h6v2M8 13h8M8 16.5h5"/><circle cx="12" cy="10" r="1.2"/></svg>',
+    network:'<svg viewBox="0 0 24 24"><path d="M2 9a15 15 0 0 1 20 0M5 12.5a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0M12 20h.01"/></svg>',
+    akshaya:'<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 21h8M12 16v5M7 9h4M7 12h7"/></svg>',
+    landmark:'<svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h12l-2.5 4L17 12H5"/></svg>',
+    location:'<svg viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8z"/></svg>'
+  };
   function showTaluk(id){
     var t=T.filter(function(x){return x.id===id})[0];if(!t)return;
+    var x=tx(t);
     var vs=V.filter(function(v){return v.taluk===t.name}).sort(function(a,b){return a.name.localeCompare(b.name)});
-    openModal(head(t.name+" Taluk Office",t.villageCount+" villages",t.image)+
-      '<div class="sec"><h4>Taluk Office</h4><dl>'+row("Tahsildar",val(t.tahsildar))+row("Mobile",tel(t.phone))+row("Official mail ID",copyable(mail(t.email),t.email,"official mail ID"))+row("Address",val(t.address))+row("Pincode",val(t.pincode))+(t.notes?row("Notes",esc(t.notes)):"")+'</dl></div>'+
-      '<div class="sec"><h4>Villages in this taluk</h4><div class="vlist">'+vs.map(function(v){return'<button data-id="'+esc(v.id)+'">'+esc(v.name)+'</button>'}).join("")+'</div></div>',"t="+t.id);
+    var kf=vs.filter(function(v){return isYes(v.kfon)}).length;
+    var addr=t.address||x.address||"",pin=t.pincode||x.pincode||"";
+    var mapq=x.mapq||(t.name+" Taluk Office, Alappuzha, Kerala");
+    var mapUrl="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(mapq);
+    var dirUrlT="https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(ORIGIN_TEXT)+"&destination="+encodeURIComponent(mapq)+"&travelmode=driving";
+    var chips=x.distance?'<div class="chips"><span class="chip">📍 '+distText(x)+' from Collectorate</span></div>':'';
+    var basic=chips+'<div class="sec"><h4>Taluk Office</h4><dl>'+row("Tahsildar",val(t.tahsildar))+row("Mobile",tel(t.phone))+row("Official mail ID",copyable(mail(t.email),t.email,"official mail ID"))+row("Address",val(addr))+row("Pincode",val(pin))+row("Distance from Collectorate",x.distance?kmText(x.distance):na)+row("Approx. travel time",x.hours?"≈ "+esc(x.hours):na)+(t.notes?row("Notes",esc(t.notes)):"")+'</dl></div>'+
+      '<div class="sec"><h4>Villages in this taluk<span class="cnt">'+vs.length+'</span></h4><div class="vlist">'+vs.map(function(v){return'<button data-id="'+esc(v.id)+'">'+esc(v.name)+'</button>'}).join("")+'</div></div>';
+    var net='<div class="sec"><h4>Taluk Office Network</h4><dl>'+row("KFON status",val(x.kfon))+row("KFON connection ID",copyable(val(x.kfonId),x.kfonId,"KFON connection ID"))+row("FTTH number",copyable(val(x.ftth),x.ftth,"FTTH number"))+row("Bandwidth",val(x.bandwidth))+row("Service provider",val(x.isp))+'</dl></div>'+
+      '<div class="sec"><h4>Village offices in this taluk · KFON / FTTH<span class="cnt">'+kf+' / '+vs.length+' KFON</span></h4><div class="scrollx"><table class="mini"><thead><tr><th>Village</th><th>KFON</th><th>FTTH number</th></tr></thead><tbody>'+
+      vs.map(function(v){return'<tr><td><b>'+esc(v.name)+'</b></td><td>'+(isYes(v.kfon)?'<span class="yes">✔ Connected</span>':(v.kfon?esc(v.kfon):na))+'</td><td>'+(v.ftth?esc(v.ftth):na)+'</td></tr>'}).join("")+'</tbody></table></div></div>';
+    var aks='<div class="sec"><h4>Nearest Akshaya Centre</h4><dl>'+row("Name",val(x.akName))+row("Address",val(x.akAddress))+row("Phone",tel(x.akPhone))+row("Distance from taluk office",val(x.akDist))+'</dl></div>';
+    var lm='<div class="sec"><h4>Landmark</h4><dl>'+row("Landmark",val(x.landmark))+row("Directions hint",val(x.landmarkNote))+'</dl></div>';
+    var loc='<div class="sec"><h4>Location</h4><dl>'+row("Address",val(addr))+row("Pincode",val(pin))+row("Distance from Collectorate",x.distance?kmText(x.distance):na)+row("Approx. travel time",x.hours?"≈ "+esc(x.hours):na)+'</dl></div>'+
+      '<div class="actions"><a class="btn" target="_blank" rel="noopener" href="'+esc(mapUrl)+'">🗺 Open in Google Maps</a><a class="btn alt" target="_blank" rel="noopener" href="'+esc(dirUrlT)+'">🧭 Directions from Collectorate</a></div>';
+    var tabs=[["basic","Basic",basic],["network","Network",net],["akshaya","Akshaya",aks],["landmark","Landmark",lm],["location","Location",loc]];
+    openModal('<div class="tw" style="--ac:'+tcol(t.name)+'">'+head(t.name+" Taluk Office",t.villageCount+" villages",t.image)+
+      tabs.map(function(p,i){return'<div class="panel'+(i?'':' on')+'" data-panel="'+p[0]+'" role="tabpanel">'+p[2]+'</div>'}).join("")+
+      '<nav class="pnav" role="tablist" aria-label="Taluk office sections">'+tabs.map(function(p,i){return'<button type="button" class="ptab" role="tab" data-p="'+p[0]+'" aria-selected="'+(i===0)+'">'+TI[p[0]]+'<span>'+p[1]+'</span></button>'}).join("")+'</nav></div>',"t="+t.id);
+  }
+  function switchTab(btn){
+    var w=btn.closest(".tw"),k=btn.dataset.p;
+    w.querySelectorAll(".ptab").forEach(function(b){b.setAttribute("aria-selected",b===btn)});
+    w.querySelectorAll(".panel").forEach(function(p){p.classList.toggle("on",p.dataset.panel===k)});
+    $("#modal").scrollTop=0;
   }
   /* ---------- KFON / Smart village lists + Excel download ---------- */
   function listFor(kind){return V.filter(function(v){return kind==="kfon"?isYes(v.kfon):kind==="smartuc"?isSmartUC(v):isSmart(v)}).sort(function(a,b){return a.taluk.localeCompare(b.taluk)||a.name.localeCompare(b.name)})}
@@ -700,8 +767,9 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
   function setView(v){state.view=v;document.querySelectorAll(".tab").forEach(function(b){b.setAttribute("aria-selected",b.dataset.view===v)});render()}
   document.addEventListener("click",function(e){
     if(e.target===$("#ov")){closeModal();return}
-    var t=e.target.closest("[data-view],.card,.vcard,.close,.vlist button,.kpi[data-list],.cpy");if(!t)return;
-    if(t.classList.contains("cpy"))copyText(t);
+    var t=e.target.closest("[data-view],.card,.vcard,.close,.vlist button,.kpi[data-list],.cpy,.ptab");if(!t)return;
+    if(t.classList.contains("ptab"))switchTab(t);
+    else if(t.classList.contains("cpy"))copyText(t);
     else if(t.dataset.list)showList(t.dataset.list);
     else if(t.dataset.view)setView(t.dataset.view);
     else if(t.classList.contains("close"))closeModal();
