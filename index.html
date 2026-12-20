@@ -349,19 +349,19 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
 <script>
 (function(){
   var state={view:"villages",taluk:"All",status:"all",q:"",sort:"name"};
-  var V=[],T=[],updated="";
+  var V=[],T=[],updated="",HDRS=[];
   var $=function(s){return document.querySelector(s)};
   var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
   var na='<span class="na">Not updated</span>';
 
   /* ====== SETTINGS: change these two lines only ====== */
-  var SHEET_CSV_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vRIGB1-ZuQH_YYL-R9ms95_fFmBB7D-3AXhjUT4-GCowCRqqibeeHmY9NhSbjOcK4cDnG19KpGkNjWb/pub?gid=0&single=true&output=csv";
+  var SHEET_CSV_URL="https://docs.google.com/spreadsheets/d/e/2PACX-1vRIGB1-ZuQH_YYL-R9ms95_fFmBB7D-3AXhjUT4-GCowCRqqibeeHmY9NhSbjOcK4cDnG19KpGkNjWb/pub?gid=0&single=true&output=csv";   /* synced from the private Google Sheet link by the GitHub Action (link kept in a repo secret) */
   var ORIGIN_TEXT="District Collectorate, Civil Station, Alappuzha, Kerala";   /* start point for directions */
   var VO_HISTORY_CSV_URL="";   /* optional: published CSV of the "VO History" tab (see README) */
   var TALUK_CSV_URL="";   /* optional: published CSV of a "Taluk" sheet tab (Taluk, Tahsildar, Phone, Email, Address, Pincode, Image, Notes) */
   /* ==================================================== */
 
-  var VCOLS=[["taluk alternative mail","taltemail"],["taluk alternate mail","taltemail"],["taluk alt","taltemail"],["alternative mail","altemail"],["alternate mail","altemail"],["alternative email","altemail"],["alt mail","altemail"],["taluk image","timage"],["taluk photo","timage"],["taluk office name","tname"],["taluk mobile","tphone"],["taluk phone","tphone"],["taluk official mail","temail"],["taluk mail","temail"],["taluk email","temail"],["tahsildar name","tahsildar"],["tahsildar mobile","tphone"],["tahsildar phone","tphone"],["tahsildar mail","temail"],["tahsildar email","temail"],["tahsildar","tahsildar"],["sl","sl"],["taluk","taluk"],["village name","name"],["village code","code"],["village officer","officer"],["official mail","email"],["mobile","mobile"],["village_image","image"],["smart","smart"],["address","address"],["pincode","pincode"],["ftth","ftth"],["kfon","kfon"],["village ranking","ranking"],["staff","staff"],["achiev","achievements"],["eoffice","eoffice"],["it equip","it"],["previous","prevtext"],["location","loc"],["distance","distance"],["travel time","hours"],["approx","hours"],["nearby akshaya","akshaya"],["akshaya","akshaya"],["landmark","landmark"]];
+  var VCOLS=[["taluk_image","timage"],["taluk_photo","timage"],["taluk-image","timage"],["taluk alternative mail","taltemail"],["taluk alternate mail","taltemail"],["taluk alt","taltemail"],["alternative mail","altemail"],["alternate mail","altemail"],["alternative email","altemail"],["alt mail","altemail"],["taluk image","timage"],["taluk photo","timage"],["taluk office name","tname"],["taluk mobile","tphone"],["taluk phone","tphone"],["taluk official mail","temail"],["taluk mail","temail"],["taluk email","temail"],["tahsildar name","tahsildar"],["tahsildar mobile","tphone"],["tahsildar phone","tphone"],["tahsildar mail","temail"],["tahsildar email","temail"],["tahsildar","tahsildar"],["sl","sl"],["taluk","taluk"],["village name","name"],["village code","code"],["village officer","officer"],["official mail","email"],["mobile","mobile"],["village_image","image"],["smart","smart"],["address","address"],["pincode","pincode"],["ftth","ftth"],["kfon","kfon"],["village ranking","ranking"],["staff","staff"],["achiev","achievements"],["eoffice","eoffice"],["it equip","it"],["previous","prevtext"],["location","loc"],["distance","distance"],["travel time","hours"],["approx","hours"],["nearby akshaya","akshaya"],["akshaya","akshaya"],["landmark","landmark"]];
   var HCOLS=[["village","village"],["taluk","taluk"],["officer","officer"],["mobile","mobile"],["joined","joined"],["relieved","relieved"],["remarks","remarks"]];
   var TCOLS=[["taluk","name"],["tahsildar","tahsildar"],["phone","phone"],["email","email"],["address","address"],["pincode","pincode"],["image","image"],["notes","notes"]];
 
@@ -380,7 +380,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
     if(f!==""||r.length){r.push(f);rows.push(r)}
     return rows;
   }
-  function keyFor(h,table){h=String(h||"").trim().toLowerCase();for(var i=0;i<table.length;i++)if(h.indexOf(table[i][0])===0)return table[i][1];return null}
+  function keyFor(h,table){h=String(h||"").trim().toLowerCase();for(var i=0;i<table.length;i++){var p=table[i][0];if(p==="taluk"?(h==="taluk"||h==="taluk name"):h.indexOf(p)===0)return table[i][1]}return null}
   function cleanVal(v,k){
     v=String(v==null?"":v).replace(/\s+/g," ").trim();
     if(/^\{.*\}$/.test(v))return "";                       /* junk like {'No)': ''} */
@@ -393,7 +393,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
     if(!rows.length)return[];
     var keys=rows[0].map(function(h){return keyFor(h,table)}),out=[];
     for(var i=1;i<rows.length;i++){
-      var o={};keys.forEach(function(k,j){if(k)o[k]=cleanVal(rows[i][j],k)});
+      var o={};keys.forEach(function(k,j){if(!k)return;var cv=cleanVal(rows[i][j],k);if(cv!==""||o[k]===undefined)o[k]=cv});
       if(o[req])out.push(o);
     }
     return out;
@@ -441,7 +441,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
     return fetchCSV(SHEET_CSV_URL,"ev_villages").then(function(t){
       var rows0=parseCSV(t),seenT=false;
       if(rows0.length)rows0[0]=rows0[0].map(function(h){if(String(h).trim().toLowerCase()==="taluk"){if(seenT)return"Taluk Office Name";seenT=true}return h});
-      var vs=toObjects(rows0,VCOLS);
+      HDRS=rows0.length?rows0[0]:[];var vs=toObjects(rows0,VCOLS);
       vs.forEach(function(v,i){v.id=slug(v.name+"-"+(v.taluk||""));v.sl=/^\d+$/.test(v.sl)?parseInt(v.sl,10):i+1;if(!v.code)v.code=VCODES[normName(v.name)]||""});
       var extra={},tinfo={};
       /* Taluk office details can be typed in the same sheet: columns "Tahsildar Name", "Tahsildar Mobile", "Tahsildar Mail"
@@ -624,7 +624,7 @@ footer{text-align:center;color:var(--muted);font-size:12.5px;padding:10px 18px 3
     $("#ftaluk").style.display=$("#fstatus").style.display=$("#sort").style.display=vOnly?"":"none";
     if(vOnly){
       var l=filtered();
-      $("#status").textContent=l.length+" village"+(l.length===1?"":"s")+" found";
+      $("#status").textContent=l.length+" village"+(l.length===1?"":"s")+" found"+(T.length?"":" - Taluk column not detected. Sheet headers: "+HDRS.join(" | "));
       $("#grid").innerHTML=l.length?l.map(villageCard).join(""):'<div class="empty">No villages match your filters.</div>';
     }else{
       var q=state.q.trim().toLowerCase();
